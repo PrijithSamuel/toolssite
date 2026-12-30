@@ -4,11 +4,11 @@ import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 
 const RATES = [
-  { rate: 23, label: "23% — Standard Rate", desc: "Most goods & services, electronics, clothing" },
-  { rate: 13.5, label: "13.5% — Reduced Rate", desc: "Building services, fuel, electricity, vet fees" },
-  { rate: 9, label: "9% — Second Reduced", desc: "Tourism, hospitality, newspapers, hairdressing" },
+  { rate: 23, label: "23% — Standard Rate", desc: "Most goods & services, electronics, adult clothing" },
+  { rate: 13.5, label: "13.5% — Reduced Rate", desc: "Building services, hotel accommodation, vet fees" },
+  { rate: 9, label: "9% — Second Reduced", desc: "Restaurant & takeaway food, hairdressing, gas, electricity" },
   { rate: 4.8, label: "4.8% — Livestock", desc: "Livestock and greyhounds" },
-  { rate: 0, label: "0% — Zero Rated", desc: "Food, medicine, children's clothing, books" },
+  { rate: 0, label: "0% — Zero Rated", desc: "Most food, oral medicine, children's clothing, books" },
 ];
 
 const QUICK_AMOUNTS = [100, 500, 1000, 5000];
@@ -34,7 +34,7 @@ export default function IrelandVAT() {
       <Header breadcrumbs={[{ label: "Finance", href: "/finance" }, { label: "Irish VAT Calculator" }]} />
       <div style={{ maxWidth: "680px", margin: "0 auto", padding: "32px 24px" }}>
         <div style={{ marginBottom: "20px" }}>
-          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>Irish VAT Calculator 2025</h1>
+          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>Irish VAT Calculator 2027</h1>
           <p style={{ fontSize: "14px", color: "#6B7280" }}>Calculate Irish VAT — add or remove VAT using all current Revenue Ireland rates.</p>
         </div>
 
@@ -115,7 +115,7 @@ export default function IrelandVAT() {
         )}
 
         <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "10px", padding: "12px 16px", fontSize: "11px", color: "#6B7280" }}>
-          VAT rates based on Revenue Ireland 2025. Always verify the correct rate for your specific goods or services with Revenue.ie.
+          VAT rates checked December 2026. Food and catering services and hairdressing moved from 13.5% to 9% on 1 July 2026. Always verify the correct rate for your specific goods or services with Revenue.ie.
         </div>
       </div>
       <Footer />

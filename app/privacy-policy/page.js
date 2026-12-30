@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "Privacy Policy | QuikToolkit",
+  title: "Privacy Policy",
   description: "Privacy Policy for QuikToolkit — Free Online Tools",
 };
 

@@ -11,9 +11,11 @@ const ANNUAL_LIMITS = [
   { year: 2016, limit: 5500 }, { year: 2017, limit: 5500 }, { year: 2018, limit: 5500 },
   { year: 2019, limit: 6000 }, { year: 2020, limit: 6000 }, { year: 2021, limit: 6000 }, { year: 2022, limit: 6000 },
   { year: 2023, limit: 6500 }, { year: 2024, limit: 7000 }, { year: 2025, limit: 7000 },
+  { year: 2026, limit: 7000 }, { year: 2027, limit: 7500 },
 ];
 
-const CURRENT_YEAR = 2025;
+const CURRENT_YEAR = 2027;
+const CURRENT_LIMIT = ANNUAL_LIMITS[ANNUAL_LIMITS.length - 1].limit;
 
 function compound(balance, annual, years, rate = 0.06) {
   let bal = balance;
@@ -43,15 +45,14 @@ export default function CanadaTFSA() {
   const overContributed = availableRoom < 0;
   const penalty = overContributed ? Math.abs(availableRoom) * 0.01 : 0;
 
-  const annualLimit2025 = 7000;
-  const projectedBalance = compound(currentBal, Math.min(annualLimit2025, Math.max(0, availableRoom)), years);
+  const projectedBalance = compound(currentBal, Math.min(CURRENT_LIMIT, Math.max(0, availableRoom)), years);
 
   return (
     <main className="min-h-screen" style={{ background: "#F5F3FF" }}>
       <Header breadcrumbs={[{ label: "Finance", href: "/finance" }, { label: "TFSA Calculator Canada" }]} />
       <div style={{ maxWidth: "720px", margin: "0 auto", padding: "32px 24px" }}>
         <div style={{ marginBottom: "20px" }}>
-          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>TFSA Calculator Canada 2025</h1>
+          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>TFSA Calculator Canada 2027</h1>
           <p style={{ fontSize: "14px", color: "#6B7280" }}>Calculate your TFSA contribution room, check for over-contributions and project tax-free growth.</p>
         </div>
 
@@ -105,7 +106,7 @@ export default function CanadaTFSA() {
             {[
               { label: "Lifetime Room (since " + startYear + ")", val: `$${fmt(lifetimeRoom)}`, color: "#374151" },
               { label: overContributed ? "⚠️ Over-contribution!" : "Available Room", val: `$${fmt(Math.abs(availableRoom))}`, color: overContributed ? "#EF4444" : "#4F46E5" },
-              { label: "2025 Annual Limit", val: "$7,000", color: "#374151" },
+              { label: `${CURRENT_YEAR} Annual Limit`, val: `$${fmt(CURRENT_LIMIT)}`, color: "#374151" },
             ].map((i) => (
               <div key={i.label} style={{ textAlign: "center" }}>
                 <div style={{ fontSize: "11px", color: "#6B7280", fontWeight: "600", marginBottom: "4px" }}>{i.label}</div>
@@ -161,7 +162,7 @@ export default function CanadaTFSA() {
         </div>
 
         <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "10px", padding: "12px 16px", fontSize: "11px", color: "#6B7280" }}>
-          ⚠️ Withdrawals in a given year are added back to your room the following January 1. Verify your exact room with CRA My Account. Non-residents are subject to a 1% monthly tax on any TFSA contributions made while non-resident.
+          ⚠️ Room shown includes the 2027 limit, which is available from January 1, 2027. Withdrawals in a given year are added back to your room the following January 1. Verify your exact room with CRA My Account. Non-residents are subject to a 1% monthly tax on any TFSA contributions made while non-resident.
         </div>
       </div>
       <Footer />

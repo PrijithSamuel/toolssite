@@ -126,13 +126,13 @@ const tools = [
   { name: "Abfindungsrechner", description: "German severance pay calculator with Fünftelregelung tax benefit", href: "/calculators/abfindung", category: "Calculators", icon: "📋", badge: "New" },
 
   // Irish Finance Tools
-  { name: "Irish Income Tax Calculator 2025", description: "Calculate PAYE, USC and PRSI — Ireland take-home pay 2025", href: "/finance/ireland-tax", category: "Finance", icon: "🇮🇪", badge: "New" },
-  { name: "Irish VAT Calculator 2025", description: "Add or remove Irish VAT — 23%, 13.5%, 9%, 4.8% and 0% rates", href: "/finance/ireland-vat", category: "Finance", icon: "🧾", badge: "New" },
-  { name: "Mortgage Calculator Ireland 2025", description: "Monthly repayments with Central Bank LTV rules and stamp duty", href: "/finance/ireland-mortgage", category: "Finance", icon: "🏠", badge: "New" },
-  { name: "Rent Tax Credit Ireland 2025", description: "Calculate your Irish rent tax credit — max €1,000 or €2,000 for couples", href: "/finance/ireland-rent-tax-credit", category: "Finance", icon: "🏘️", badge: "New" },
-  { name: "Stamp Duty Calculator Ireland 2025", description: "Stamp duty on residential and commercial property in Ireland", href: "/finance/ireland-stamp-duty", category: "Finance", icon: "📑", badge: "New" },
-  { name: "USC Calculator Ireland 2025", description: "Universal Social Charge — full band-by-band breakdown with reduced rates", href: "/finance/ireland-usc", category: "Finance", icon: "📊", badge: "New" },
-  { name: "Irish Pension Calculator 2025", description: "Pension tax relief by age, net cost, and retirement pot projection", href: "/finance/ireland-pension", category: "Finance", icon: "🏦", badge: "New" },
+  { name: "Irish Income Tax Calculator 2027", description: "Calculate PAYE, USC and PRSI — Ireland take-home pay 2027", href: "/finance/ireland-tax", category: "Finance", icon: "🇮🇪", badge: "New" },
+  { name: "Irish VAT Calculator 2027", description: "Add or remove Irish VAT — 23%, 13.5%, 9%, 4.8% and 0% rates", href: "/finance/ireland-vat", category: "Finance", icon: "🧾", badge: "New" },
+  { name: "Mortgage Calculator Ireland 2027", description: "Monthly repayments with Central Bank LTV rules and stamp duty", href: "/finance/ireland-mortgage", category: "Finance", icon: "🏠", badge: "New" },
+  { name: "Rent Tax Credit Ireland 2027", description: "Calculate your Irish rent tax credit — max €1,150 or €2,300 for couples", href: "/finance/ireland-rent-tax-credit", category: "Finance", icon: "🏘️", badge: "New" },
+  { name: "Stamp Duty Calculator Ireland 2027", description: "Stamp duty on residential and commercial property in Ireland", href: "/finance/ireland-stamp-duty", category: "Finance", icon: "📑", badge: "New" },
+  { name: "USC Calculator Ireland 2027", description: "Universal Social Charge — full band-by-band breakdown with reduced rates", href: "/finance/ireland-usc", category: "Finance", icon: "📊", badge: "New" },
+  { name: "Irish Pension Calculator 2027", description: "Pension tax relief by age, net cost, and retirement pot projection", href: "/finance/ireland-pension", category: "Finance", icon: "🏦", badge: "New" },
 
   // Dutch / Netherlands Finance Tools
   { name: "Dutch Income Tax Calculator 2025", description: "Bruto netto berekenen — Box 1 tax, heffingskortingen, 30% ruling Netherlands", href: "/finance/netherlands-tax", category: "Finance", icon: "🇳🇱", badge: "New" },
@@ -152,13 +152,13 @@ const tools = [
   { name: "VAT Calculator Sri Lanka 2025", description: "Calculate VAT at 18% and SSCL 2.5% in Sri Lanka — add or remove VAT LKR", href: "/finance/sri-lanka-vat", category: "Finance", icon: "🧾", badge: "New" },
 
   // Canada Finance Tools
-  { name: "Canadian Income Tax Calculator 2025", description: "Federal + provincial tax, CPP and EI — CRA 2025 rates all provinces and territories", href: "/finance/canada-income-tax", category: "Finance", icon: "🇨🇦", badge: "New" },
-  { name: "GST HST Calculator Canada 2025", description: "GST, HST and PST for all Canadian provinces and territories — add or remove tax", href: "/finance/canada-gst-hst", category: "Finance", icon: "🧾", badge: "New" },
-  { name: "Canadian Mortgage Calculator 2025", description: "CMHC insurance, stress test, land transfer tax for all Canadian provinces", href: "/finance/canada-mortgage", category: "Finance", icon: "🏠", badge: "New" },
-  { name: "RRSP Calculator Canada 2025", description: "CRA RRSP tax refund, contribution room and retirement projection 2025", href: "/finance/canada-rrsp", category: "Finance", icon: "🏦", badge: "New" },
-  { name: "TFSA Calculator Canada 2025", description: "TFSA contribution room, over-contribution warning and tax-free growth projection", href: "/finance/canada-tfsa", category: "Finance", icon: "💰", badge: "New" },
-  { name: "CPP Benefits Calculator Canada 2025", description: "Estimate Canada Pension Plan retirement benefit — early, standard and delayed CPP", href: "/finance/canada-cpp", category: "Finance", icon: "👴", badge: "New" },
-  { name: "HST Reverse Calculator Canada 2025", description: "Remove HST/GST from receipt total — all provinces, perfect for CRA expense reports", href: "/finance/canada-hst-reverse", category: "Finance", icon: "🔄", badge: "New" },
+  { name: "Canadian Income Tax Calculator 2027", description: "Federal + provincial tax, CPP and EI — CRA 2027 rates all provinces and territories", href: "/finance/canada-income-tax", category: "Finance", icon: "🇨🇦", badge: "New" },
+  { name: "GST HST Calculator Canada 2027", description: "GST, HST and PST for all Canadian provinces and territories — add or remove tax", href: "/finance/canada-gst-hst", category: "Finance", icon: "🧾", badge: "New" },
+  { name: "Canadian Mortgage Calculator 2027", description: "CMHC insurance, stress test, land transfer tax for all Canadian provinces", href: "/finance/canada-mortgage", category: "Finance", icon: "🏠", badge: "New" },
+  { name: "RRSP Calculator Canada 2027", description: "CRA RRSP tax refund, contribution room and retirement projection 2027", href: "/finance/canada-rrsp", category: "Finance", icon: "🏦", badge: "New" },
+  { name: "TFSA Calculator Canada 2027", description: "TFSA contribution room, over-contribution warning and tax-free growth projection", href: "/finance/canada-tfsa", category: "Finance", icon: "💰", badge: "New" },
+  { name: "CPP Benefits Calculator Canada 2027", description: "Estimate Canada Pension Plan retirement benefit — early, standard and delayed CPP", href: "/finance/canada-cpp", category: "Finance", icon: "👴", badge: "New" },
+  { name: "HST Reverse Calculator Canada 2027", description: "Remove HST/GST from receipt total — all provinces, perfect for CRA expense reports", href: "/finance/canada-hst-reverse", category: "Finance", icon: "🔄", badge: "New" },
 
   // India Finance Tools
   { name: "Income Tax Calculator India FY 2026-27", description: "Old vs New Regime — 87A rebate, 80C/80D deductions, cess, monthly TDS India", href: "/finance/india-income-tax", category: "Finance", icon: "🇮🇳", badge: "New" },
@@ -173,13 +173,13 @@ const tools = [
   { name: "CTC to In-Hand Salary Calculator India", description: "Convert CTC to monthly take-home — EPF, Professional Tax, Income Tax FY 2026-27", href: "/finance/india-ctc", category: "Finance", icon: "💰", badge: "New" },
 
   // Singapore Finance Tools
-  { name: "Singapore Income Tax Calculator 2025", description: "IRAS YA2026 progressive rates with reliefs — resident and non-resident S$", href: "/finance/singapore-income-tax", category: "Finance", icon: "🇸🇬", badge: "New" },
-  { name: "CPF Calculator Singapore 2025", description: "CPF contributions, OA/SA/MA allocation and take-home pay — all age groups", href: "/finance/singapore-cpf", category: "Finance", icon: "💼", badge: "New" },
-  { name: "Stamp Duty Calculator Singapore 2025", description: "BSD and ABSD for all buyer types — Singapore Citizen, PR, Foreigner, Entity", href: "/finance/singapore-stamp-duty", category: "Finance", icon: "🏠", badge: "New" },
-  { name: "HDB Loan Calculator Singapore 2025", description: "HDB vs bank loan — MSR, TDSR check, CPF usage and side-by-side comparison", href: "/finance/singapore-hdb-loan", category: "Finance", icon: "🏗️", badge: "New" },
-  { name: "CPF Retirement Sum Calculator Singapore 2025", description: "Project CPF at 55, BRS/FRS/ERS status and CPF LIFE monthly payout at 65", href: "/finance/singapore-cpf-retirement", category: "Finance", icon: "🏦", badge: "New" },
-  { name: "GST Calculator Singapore 2025", description: "Singapore GST at 9% — add or remove GST with tourist refund scheme info", href: "/finance/singapore-gst", category: "Finance", icon: "🧾", badge: "New" },
-  { name: "Property Tax Calculator Singapore 2025", description: "Annual property tax from Annual Value — owner-occupied and investment rates", href: "/finance/singapore-property-tax", category: "Finance", icon: "🏛️", badge: "New" },
+  { name: "Singapore Income Tax Calculator 2027", description: "IRAS YA 2027 progressive rates with reliefs — resident and non-resident S$", href: "/finance/singapore-income-tax", category: "Finance", icon: "🇸🇬", badge: "New" },
+  { name: "CPF Calculator Singapore 2027", description: "CPF contributions, OA/SA/MA allocation and take-home pay — all age groups", href: "/finance/singapore-cpf", category: "Finance", icon: "💼", badge: "New" },
+  { name: "Stamp Duty Calculator Singapore 2027", description: "BSD and ABSD for all buyer types — Singapore Citizen, PR, Foreigner, Entity", href: "/finance/singapore-stamp-duty", category: "Finance", icon: "🏠", badge: "New" },
+  { name: "HDB Loan Calculator Singapore 2027", description: "HDB vs bank loan — MSR, TDSR check, CPF usage and side-by-side comparison", href: "/finance/singapore-hdb-loan", category: "Finance", icon: "🏗️", badge: "New" },
+  { name: "CPF Retirement Sum Calculator Singapore 2027", description: "Project CPF at 55, BRS/FRS/ERS status and CPF LIFE monthly payout at 65", href: "/finance/singapore-cpf-retirement", category: "Finance", icon: "🏦", badge: "New" },
+  { name: "GST Calculator Singapore 2027", description: "Singapore GST at 9% — add or remove GST with tourist refund scheme info", href: "/finance/singapore-gst", category: "Finance", icon: "🧾", badge: "New" },
+  { name: "Property Tax Calculator Singapore 2027", description: "Annual property tax from Annual Value — owner-occupied and investment rates", href: "/finance/singapore-property-tax", category: "Finance", icon: "🏛️", badge: "New" },
 
   // Developer tool addition
   { name: "JSON to CSV", description: "Convert JSON arrays to CSV with flattening of nested objects", href: "/developer-tools/json-to-csv", category: "Developer Tools", icon: "📊", badge: "New" },

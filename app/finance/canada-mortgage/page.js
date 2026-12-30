@@ -6,35 +6,53 @@ import Footer from "../../components/Footer";
 function fmt(n) { return Math.round(n).toLocaleString("en-CA"); }
 function fmtDec(n, d = 2) { return n.toLocaleString("en-CA", { minimumFractionDigits: d, maximumFractionDigits: d }); }
 
-function calcLTT(price, province) {
-  if (province === "ON") {
-    let ltt = 0;
-    ltt += Math.min(price, 55000) * 0.005;
-    if (price > 55000) ltt += (Math.min(price, 250000) - 55000) * 0.01;
-    if (price > 250000) ltt += (Math.min(price, 400000) - 250000) * 0.015;
-    if (price > 400000) ltt += (price - 400000) * 0.02;
-    return ltt;
+// Tax on each slice of the price: [upper limit, rate]
+function tieredTax(price, tiers) {
+  let tax = 0;
+  let from = 0;
+  for (const [to, rate] of tiers) {
+    if (price > from) tax += (Math.min(price, to) - from) * rate;
+    from = to;
   }
-  if (province === "BC") {
-    let ltt = 0;
-    ltt += Math.min(price, 200000) * 0.01;
-    if (price > 200000) ltt += (Math.min(price, 2000000) - 200000) * 0.02;
-    if (price > 2000000) ltt += (price - 2000000) * 0.03;
-    return ltt;
-  }
-  return price * 0.015; // approximate for other provinces
+  return tax;
 }
 
-function cmhcRate(downPct) {
-  if (downPct >= 20) return 0;
-  if (downPct >= 15) return 0.028;
-  if (downPct >= 10) return 0.031;
-  return 0.04;
+const LTT_TIERS = {
+  ON: [[55000, 0.005], [250000, 0.01], [400000, 0.015], [2000000, 0.02], [Infinity, 0.025]],
+  BC: [[200000, 0.01], [2000000, 0.02], [3000000, 0.03], [Infinity, 0.05]],
+  MB: [[30000, 0], [90000, 0.005], [150000, 0.01], [200000, 0.015], [Infinity, 0.02]],
+  NB: [[Infinity, 0.01]],
+  PE: [[Infinity, 0.01]],
+};
+
+const LTT_NOTES = {
+  ON: "Provincial tax on a home with one or two residences. Toronto charges its own tax on top.",
+  AB: "Alberta has no land transfer tax. Land title registration fees apply and are not included.",
+  SK: "Saskatchewan has no land transfer tax. Land title registration fees apply and are not included.",
+  NL: "Newfoundland and Labrador has no land transfer tax. Deed registration fees apply and are not included.",
+  QC: "Not included: Quebec transfer duties are charged by your municipality. Check its current brackets.",
+  NS: "Not included: Nova Scotia deed transfer tax is set by your municipality. Check its current rate.",
+};
+
+// null when the tax is set locally and cannot be worked out from the province alone
+function calcLTT(price, province) {
+  if (LTT_TIERS[province]) return tieredTax(price, LTT_TIERS[province]);
+  return province === "QC" || province === "NS" ? null : 0;
+}
+
+const INSURED_PRICE_CAP = 1500000;
+
+// Insured loans over 25 years cost 0.20 points more and are limited to first-time buyers or new builds
+function cmhcRate(price, downPct, years) {
+  if (downPct >= 20 || price >= INSURED_PRICE_CAP) return 0;
+  const base = downPct >= 15 ? 0.028 : downPct >= 10 ? 0.031 : 0.04;
+  return years > 25 ? base + 0.002 : base;
 }
 
 function calcPayment(principal, annualRate, years, freq) {
-  let paymentsPerYear = freq === "monthly" ? 12 : 26;
-  const r = annualRate / 100 / paymentsPerYear;
+  const paymentsPerYear = freq === "monthly" ? 12 : 26;
+  // Canadian fixed-rate mortgages are compounded twice a year
+  const r = Math.pow(1 + annualRate / 200, 2 / paymentsPerYear) - 1;
   const n = years * paymentsPerYear;
   if (r === 0) return principal / n;
   return principal * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
@@ -65,13 +83,14 @@ export default function CanadaMortgage() {
   const mortgageBase = Math.max(0, priceVal - downVal);
 
   // Minimum down payment rules
-  let minDownPct = 5;
-  if (priceVal > 1000000) minDownPct = 20;
-  else if (priceVal > 500000) minDownPct = 5 + ((priceVal - 500000) * 0.10 / priceVal) * 100;
-  const minDown = priceVal * minDownPct / 100;
+  // 5% of the first $500,000, 10% of the rest, and 20% of the whole price from $1.5 million
+  const minDown = priceVal >= INSURED_PRICE_CAP
+    ? priceVal * 0.2
+    : Math.min(priceVal, 500000) * 0.05 + Math.max(0, priceVal - 500000) * 0.1;
+  const minDownPct = priceVal > 0 ? (minDown / priceVal) * 100 : 5;
   const belowMinDown = downVal < minDown;
 
-  const cmhc = cmhcRate(downPct);
+  const cmhc = cmhcRate(priceVal, downPct, amortVal);
   const cmhcAmount = mortgageBase * cmhc;
   const totalMortgage = mortgageBase + cmhcAmount;
 
@@ -92,8 +111,8 @@ export default function CanadaMortgage() {
       <Header breadcrumbs={[{ label: "Finance", href: "/finance" }, { label: "Canadian Mortgage Calculator" }]} />
       <div style={{ maxWidth: "740px", margin: "0 auto", padding: "32px 24px" }}>
         <div style={{ marginBottom: "20px" }}>
-          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>Canadian Mortgage Calculator 2025</h1>
-          <p style={{ fontSize: "14px", color: "#6B7280" }}>CMHC insurance, stress test qualifying income, and land transfer tax for all provinces.</p>
+          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>Canadian Mortgage Calculator 2027</h1>
+          <p style={{ fontSize: "14px", color: "#6B7280" }}>CMHC insurance, stress test qualifying income, and land transfer tax by province.</p>
         </div>
 
         <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "24px", marginBottom: "16px" }}>
@@ -131,7 +150,7 @@ export default function CanadaMortgage() {
             <div>
               <label style={{ fontSize: "12px", fontWeight: "600", color: "#374151", display: "block", marginBottom: "5px" }}>Amortization (years)</label>
               <select value={amort} onChange={(e) => setAmort(e.target.value)} style={{ width: "100%", border: "0.5px solid #C7D2FE", borderRadius: "8px", padding: "10px 12px", outline: "none", background: "white", fontSize: "13px", cursor: "pointer" }}>
-                {[5, 10, 15, 20, 25, 30].map((y) => <option key={y} value={y}>{y} years{y === 25 ? " (max insured)" : ""}</option>)}
+                {[5, 10, 15, 20, 25, 30].map((y) => <option key={y} value={y}>{y} years{y === 30 ? " (insured: first-time buyers or new builds only)" : ""}</option>)}
               </select>
             </div>
             <div>
@@ -168,7 +187,7 @@ export default function CanadaMortgage() {
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
                   {[
                     { label: "Total interest", val: `$${fmt(totalInterest)}` },
-                    { label: "Land transfer tax", val: `$${fmt(ltt)}` },
+                    { label: "Land transfer tax", val: ltt === null ? "Set locally" : `$${fmt(ltt)}` },
                     { label: "Stress test rate", val: `${fmtDec(stressRate, 2)}%` },
                     { label: "Income needed", val: `$${fmt(qualifyingIncome)}/yr` },
                   ].map((i) => (
@@ -190,7 +209,7 @@ export default function CanadaMortgage() {
                 { label: "Total mortgage", val: totalMortgage, bold: true },
                 { label: "Total repaid over amortization", val: totalPaid },
                 { label: "Total interest paid", val: totalInterest, color: "#EF4444" },
-                { label: "Land transfer tax", val: ltt, color: "#F97316" },
+                ...(ltt !== null ? [{ label: "Land transfer tax", val: ltt, color: "#F97316" }] : []),
               ].map((r) => (
                 <div key={r.label} style={{ padding: "10px 20px", borderBottom: "0.5px solid #F3F4F6", display: "flex", justifyContent: "space-between", fontSize: "13px" }}>
                   <span style={{ color: "#374151" }}>{r.label}</span>
@@ -200,7 +219,7 @@ export default function CanadaMortgage() {
             </div>
 
             <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "10px", padding: "12px 16px", fontSize: "11px", color: "#6B7280" }}>
-              ⚠️ Stress test qualifying income uses {fmtDec(stressRate, 2)}% rate with 32% GDS ratio. CMHC insurance is required for insured mortgages with down payments under 20% and purchase price under $1.5M. Consult a mortgage broker for personalized advice.
+              ⚠️ Stress test qualifying income uses {fmtDec(stressRate, 2)}% rate with 32% GDS ratio. CMHC insurance is required for insured mortgages with down payments under 20% and a purchase price under $1.5M. Payments assume a fixed rate compounded semi-annually. {LTT_NOTES[province]}{" "}Land transfer tax excludes first-time buyer rebates and foreign buyer taxes. Consult a mortgage broker for personalized advice.
             </div>
           </>
         )}

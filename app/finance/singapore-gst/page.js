@@ -23,7 +23,7 @@ export default function SingaporeGST() {
       <Header breadcrumbs={[{ label: "Finance", href: "/finance" }, { label: "GST Calculator Singapore" }]} />
       <div style={{ maxWidth: "640px", margin: "0 auto", padding: "32px 24px" }}>
         <div style={{ marginBottom: "20px" }}>
-          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>GST Calculator Singapore 2025</h1>
+          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>GST Calculator Singapore 2027</h1>
           <p style={{ fontSize: "14px", color: "#6B7280" }}>Singapore GST at 9% — add or remove GST instantly. Rate increased from 8% in January 2024.</p>
         </div>
 

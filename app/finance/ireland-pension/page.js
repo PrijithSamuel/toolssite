@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
+import { PAYE_2027 } from "../../lib/irelandTax";
 
 function fmt(n) { return Math.round(n).toLocaleString("en-IE"); }
 function fmtDec(n, d = 2) { return n.toLocaleString("en-IE", { minimumFractionDigits: d, maximumFractionDigits: d }); }
@@ -19,9 +20,11 @@ function getAgeLimit(age) {
   return AGE_LIMITS.find((a) => age <= a.maxAge)?.limit ?? 40;
 }
 
-function getMarginalRate(salary, married) {
-  const band = married ? 51000 : 42000;
-  return salary > band ? 40 : 20;
+// Relief is 40% on the part of the contribution that comes off income above the band, and 20% on the rest
+function calcRelief(salary, contribution, married) {
+  const { band } = PAYE_2027[married ? "married" : "single"];
+  const atHigherRate = Math.min(contribution, Math.max(0, salary - band));
+  return atHigherRate * 0.4 + (contribution - atHigherRate) * 0.2;
 }
 
 function compoundGrowth(annualContrib, years, rate = 0.05) {
@@ -46,12 +49,12 @@ export default function IrelandPension() {
 
   const cappedSalary = Math.min(salary, 115000);
   const ageLimit = getAgeLimit(age);
-  const marginalRate = getMarginalRate(salary, married);
 
   const annualContrib = cappedSalary * (contrib / 100);
   const cappedContrib = Math.min(annualContrib, cappedSalary * (ageLimit / 100));
   const isCapped = annualContrib > cappedContrib;
-  const taxRelief = cappedContrib * (marginalRate / 100);
+  const taxRelief = calcRelief(salary, cappedContrib, married);
+  const reliefRate = cappedContrib > 0 ? (taxRelief / cappedContrib) * 100 : 0;
   const netCostEmployee = cappedContrib - taxRelief;
   const annualEmployerContrib = cappedSalary * (empContrib / 100);
   const totalAnnualContrib = cappedContrib + annualEmployerContrib;
@@ -68,7 +71,7 @@ export default function IrelandPension() {
       <Header breadcrumbs={[{ label: "Finance", href: "/finance" }, { label: "Irish Pension Calculator" }]} />
       <div style={{ maxWidth: "720px", margin: "0 auto", padding: "32px 24px" }}>
         <div style={{ marginBottom: "20px" }}>
-          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>Irish Pension Calculator 2025</h1>
+          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>Irish Pension Calculator 2027</h1>
           <p style={{ fontSize: "14px", color: "#6B7280" }}>Calculate pension tax relief, net cost, and projected pot at retirement.</p>
         </div>
 
@@ -123,7 +126,7 @@ export default function IrelandPension() {
                   {isCapped && <div style={{ fontSize: "11px", color: "#F97316" }}>Capped at {ageLimit}% limit</div>}
                 </div>
                 <div style={{ textAlign: "center", borderLeft: "1px solid #C7D2FE", borderRight: "1px solid #C7D2FE" }}>
-                  <div style={{ fontSize: "11px", color: "#10B981", fontWeight: "600", marginBottom: "4px", textTransform: "uppercase" }}>Tax Relief ({marginalRate}%)</div>
+                  <div style={{ fontSize: "11px", color: "#10B981", fontWeight: "600", marginBottom: "4px", textTransform: "uppercase" }}>Tax Relief ({fmtDec(reliefRate, 0)}%)</div>
                   <div style={{ fontSize: "30px", fontWeight: "700", color: "#10B981" }}>€{fmt(taxRelief)}</div>
                   <div style={{ fontSize: "11px", color: "#6B7280" }}>saved in tax</div>
                 </div>
@@ -135,7 +138,7 @@ export default function IrelandPension() {
               </div>
 
               <div style={{ background: "white", borderRadius: "8px", padding: "12px 16px", fontSize: "12px", color: "#374151" }}>
-                For every <strong>€1</strong> you put into your pension, it only costs you <strong>€{fmtDec(1 - marginalRate / 100, 2)}</strong> after tax relief at the {marginalRate}% marginal rate.
+                For every <strong>€1</strong> you put into your pension, it only costs you <strong>€{fmtDec(1 - reliefRate / 100, 2)}</strong> after tax relief at an average of {fmtDec(reliefRate, 0)}%.
               </div>
             </div>
 

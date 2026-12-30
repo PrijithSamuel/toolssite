@@ -6,21 +6,21 @@ import Footer from "../../components/Footer";
 function fmt(n) { return Math.round(n).toLocaleString("en-SG"); }
 
 const OO_BANDS = [
-  { from: 0, to: 8000, rate: 0 },
-  { from: 8000, to: 30000, rate: 0.04 },
-  { from: 30000, to: 40000, rate: 0.06 },
-  { from: 40000, to: 55000, rate: 0.10 },
-  { from: 55000, to: 70000, rate: 0.14 },
-  { from: 70000, to: 85000, rate: 0.20 },
-  { from: 85000, to: 100000, rate: 0.26 },
-  { from: 100000, to: Infinity, rate: 0.32 },
+  { from: 0, to: 12000, rate: 0 },
+  { from: 12000, to: 40000, rate: 0.04 },
+  { from: 40000, to: 50000, rate: 0.06 },
+  { from: 50000, to: 75000, rate: 0.10 },
+  { from: 75000, to: 85000, rate: 0.14 },
+  { from: 85000, to: 100000, rate: 0.20 },
+  { from: 100000, to: 140000, rate: 0.26 },
+  { from: 140000, to: Infinity, rate: 0.32 },
 ];
 
 const NOO_BANDS = [
   { from: 0, to: 30000, rate: 0.12 },
-  { from: 30000, to: 60000, rate: 0.20 },
-  { from: 60000, to: 90000, rate: 0.28 },
-  { from: 90000, to: Infinity, rate: 0.36 },
+  { from: 30000, to: 45000, rate: 0.20 },
+  { from: 45000, to: 60000, rate: 0.28 },
+  { from: 60000, to: Infinity, rate: 0.36 },
 ];
 
 function calcTax(av, bands) {
@@ -59,7 +59,7 @@ export default function SingaporePropertyTax() {
       <Header breadcrumbs={[{ label: "Finance", href: "/finance" }, { label: "Property Tax Singapore" }]} />
       <div style={{ maxWidth: "700px", margin: "0 auto", padding: "32px 24px" }}>
         <div style={{ marginBottom: "20px" }}>
-          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>Property Tax Calculator Singapore 2025</h1>
+          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>Property Tax Calculator Singapore 2027</h1>
           <p style={{ fontSize: "14px", color: "#6B7280" }}>Calculate annual property tax based on Annual Value — owner-occupied and non-owner-occupied rates.</p>
         </div>
 
@@ -137,7 +137,7 @@ export default function SingaporePropertyTax() {
             )}
 
             <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "10px", padding: "12px 16px", fontSize: "11px", color: "#6B7280" }}>
-              ⚠️ Property tax is payable annually by 31 January. IRAS sends tax bills by December. Owner-occupied rates apply only to the dwelling unit you live in — apply for owner-occupier status at IRAS.gov.sg if eligible. HDB flat owners who live in their flats automatically enjoy owner-occupier rates.
+              ⚠️ Uses the IRAS owner-occupier rates in force since 1 January 2025 and non-owner-occupier rates since 1 January 2024. Any property tax rebate for the year is not deducted. Property tax is payable annually by 31 January. IRAS sends tax bills by December. Owner-occupied rates apply only to the dwelling unit you live in — apply for owner-occupier status at IRAS.gov.sg if eligible. HDB flat owners who live in their flats automatically enjoy owner-occupier rates.
             </div>
           </>
         )}

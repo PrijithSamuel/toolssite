@@ -1,6 +1,6 @@
 export const metadata = {
-  title: "Ireland State Pension Calculator 2025 — PRSI Contributions",
-  description: "Estimate your Irish State Contributory Pension based on total PRSI contribution years. Current 2025 weekly pension rates from the Department of Social Protection.",
+  title: "Ireland Pension Calculator 2027 — Tax Relief and Pot",
+  description: "Work out tax relief on Irish pension contributions, the net cost to you, age-based limits and a projected pension pot at 65.",
 };
 export default function Layout({ children }) {
   return children;

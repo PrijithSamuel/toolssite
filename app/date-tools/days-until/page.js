@@ -2,13 +2,23 @@
 import { useState } from "react";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
+import { calendarDiff, daysBetween, parseDate, toDateString } from "../../lib/dates";
+
+// Next time a yearly date comes round, counting today. getDate returns the date for a given year.
+function nextYearly(getDate) {
+  const today = parseDate(toDateString(new Date()));
+  const thisYear = getDate(today.getFullYear());
+  return toDateString(thisYear >= today ? thisYear : getDate(today.getFullYear() + 1));
+}
 
 function getNextOccurrence(month, day) {
-  const now = new Date();
-  let year = now.getFullYear();
-  const target = new Date(year, month - 1, day);
-  if (target <= now) target.setFullYear(year + 1);
-  return target.toISOString().slice(0, 10);
+  return nextYearly((year) => new Date(year, month - 1, day));
+}
+
+// Fourth Thursday of November
+function thanksgiving(year) {
+  const firstDay = new Date(year, 10, 1).getDay();
+  return new Date(year, 10, 22 + ((4 - firstDay + 7) % 7));
 }
 
 const PRESETS = [
@@ -17,27 +27,21 @@ const PRESETS = [
   { label: "🎃 Halloween", fn: () => getNextOccurrence(10, 31) },
   { label: "💝 Valentine's", fn: () => getNextOccurrence(2, 14) },
   { label: "☘️ St. Patrick's", fn: () => getNextOccurrence(3, 17) },
-  { label: "🦃 Thanksgiving", fn: () => { const y = new Date().getMonth() < 10 ? new Date().getFullYear() : new Date().getFullYear() + 1; const d = new Date(y, 10, 1); d.setDate(22 + (4 - d.getDay() + 7) % 7); return d.toISOString().slice(0, 10); } },
+  { label: "🦃 Thanksgiving", fn: () => nextYearly(thanksgiving) },
 ];
 
 function calcDaysUntil(targetStr) {
-  const now = new Date(); now.setHours(0, 0, 0, 0);
-  const target = new Date(targetStr + "T00:00:00");
-  const diff = target - now;
-  if (diff < 0) return { days: Math.abs(Math.ceil(diff / 86400000)), past: true };
-  const days = Math.ceil(diff / 86400000);
-  const weeks = Math.floor(days / 7);
-  let months = (target.getFullYear() - now.getFullYear()) * 12 + (target.getMonth() - now.getMonth());
-  if (target.getDate() < now.getDate()) months--;
-  const years = Math.floor(months / 12);
-  const remMonths = months % 12;
-  const dayOfWeek = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][target.getDay()];
-  return { days, weeks, months: Math.max(0, months), years, remMonths, dayOfWeek, past: false };
+  const now = parseDate(toDateString(new Date()));
+  const target = parseDate(targetStr);
+  const days = daysBetween(now, target);
+  if (days < 0) return { days: -days, past: true };
+  const { years, totalMonths } = calendarDiff(now, target);
+  return { days, weeks: Math.floor(days / 7), months: totalMonths, years, past: false };
 }
 
 function todayStr() {
   const d = new Date(); d.setDate(d.getDate() + 30);
-  return d.toISOString().slice(0, 10);
+  return toDateString(d);
 }
 
 export default function DaysUntil() {

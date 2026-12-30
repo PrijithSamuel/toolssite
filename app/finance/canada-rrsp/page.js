@@ -2,33 +2,10 @@
 import { useState } from "react";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
+import { PROVINCES, RRSP_LIMIT, calcCanadaTax } from "../../lib/canadaTax";
 
 function fmt(n) { return Math.round(n).toLocaleString("en-CA"); }
 function fmtDec(n, d = 1) { return n.toLocaleString("en-CA", { minimumFractionDigits: d, maximumFractionDigits: d }); }
-
-const FED_BANDS = [
-  { from: 0, to: 57375, rate: 0.15 },
-  { from: 57375, to: 114750, rate: 0.205 },
-  { from: 114750, to: 158519, rate: 0.26 },
-  { from: 158519, to: 220000, rate: 0.29 },
-  { from: 220000, to: Infinity, rate: 0.33 },
-];
-
-const PROV_RATES = {
-  ON: 0.0915, BC: 0.077, AB: 0.10, QC: 0.19, MB: 0.1275,
-  SK: 0.125, NS: 0.1495, NB: 0.14, NL: 0.145, PE: 0.1363,
-};
-
-const PROVINCES = [
-  { code: "ON", name: "Ontario" }, { code: "BC", name: "BC" }, { code: "AB", name: "Alberta" },
-  { code: "QC", name: "Quebec" }, { code: "MB", name: "Manitoba" }, { code: "SK", name: "Saskatchewan" },
-  { code: "NS", name: "Nova Scotia" }, { code: "NB", name: "New Brunswick" },
-  { code: "NL", name: "Newfoundland" }, { code: "PE", name: "PEI" },
-];
-
-function getMarginalFed(income) {
-  return [...FED_BANDS].reverse().find((b) => income > b.from)?.rate ?? 0.15;
-}
 
 function compound(annual, years, rate = 0.06) {
   let bal = 0;
@@ -46,15 +23,13 @@ export default function CanadaRRSP() {
   const [retireAge, setRetireAge] = useState("65");
 
   const inc = parseFloat(income) || 0;
-  const contrib = Math.min(parseFloat(contribInput) || 0, Math.min(32490, inc * 0.18));
+  const contrib = Math.min(parseFloat(contribInput) || 0, Math.min(RRSP_LIMIT, inc * 0.18));
   const requestedContrib = parseFloat(contribInput) || 0;
   const isCapped = requestedContrib > contrib;
 
-  const fedRate = getMarginalFed(inc);
-  const provRate = PROV_RATES[province] || 0.10;
-  const marginalRate = fedRate + provRate;
-
-  const taxRefund = contrib * marginalRate;
+  // Tax saved = tax without the contribution minus tax with it, so it stays right when the deduction crosses a bracket
+  const taxRefund = calcCanadaTax(inc, province).total - calcCanadaTax(inc, province, contrib).total;
+  const marginalRate = contrib > 0 ? taxRefund / contrib : 0;
   const netCost = contrib - taxRefund;
 
   const yearsToRetire = Math.max(0, (parseInt(retireAge) || 65) - (parseInt(age) || 40));
@@ -68,12 +43,12 @@ export default function CanadaRRSP() {
       <Header breadcrumbs={[{ label: "Finance", href: "/finance" }, { label: "RRSP Calculator Canada" }]} />
       <div style={{ maxWidth: "720px", margin: "0 auto", padding: "32px 24px" }}>
         <div style={{ marginBottom: "20px" }}>
-          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>RRSP Calculator Canada 2025</h1>
+          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>RRSP Calculator Canada 2027</h1>
           <p style={{ fontSize: "14px", color: "#6B7280" }}>Calculate your RRSP tax refund, contribution room and projected retirement savings.</p>
         </div>
 
         <div style={introStyle}>
-          The Registered Retirement Savings Plan (RRSP) is Canada&apos;s primary tax-advantaged retirement savings vehicle. Contributions to an RRSP are deducted from your taxable income in the year they are made, reducing your income tax payable immediately. The investment grows tax-sheltered inside the RRSP until withdrawal — typically at retirement when your income and therefore your marginal tax rate is lower. The 2025 RRSP contribution limit is 32,490 Canadian dollars or 18% of your previous year&apos;s earned income, whichever is lower. Unused contribution room carries forward indefinitely, meaning Canadians who contributed less than the maximum in previous years can make larger contributions in future years to catch up.
+          The Registered Retirement Savings Plan (RRSP) is Canada&apos;s primary tax-advantaged retirement savings vehicle. Contributions to an RRSP are deducted from your taxable income in the year they are made, reducing your income tax payable immediately. The investment grows tax-sheltered inside the RRSP until withdrawal — typically at retirement when your income and therefore your marginal tax rate is lower. The 2027 RRSP contribution limit is 35,390 Canadian dollars or 18% of your previous year&apos;s earned income, whichever is lower. Unused contribution room carries forward indefinitely, meaning Canadians who contributed less than the maximum in previous years can make larger contributions in future years to catch up.
         </div>
 
         <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "24px", marginBottom: "16px" }}>
@@ -96,7 +71,7 @@ export default function CanadaRRSP() {
           <div style={{ marginBottom: "14px" }}>
             <label style={{ fontSize: "12px", fontWeight: "600", color: "#374151", display: "block", marginBottom: "5px" }}>
               RRSP Contribution ($)
-              <span style={{ color: "#9CA3AF", fontWeight: "400", marginLeft: "8px" }}>Max ${fmt(Math.min(32490, inc * 0.18))} (18% of income or $32,490)</span>
+              <span style={{ color: "#9CA3AF", fontWeight: "400", marginLeft: "8px" }}>Max ${fmt(Math.min(RRSP_LIMIT, inc * 0.18))} (18% of income or $35,390)</span>
             </label>
             <div style={{ position: "relative" }}>
               <span style={{ position: "absolute", left: "10px", top: "50%", transform: "translateY(-50%)", color: "#6B7280" }}>$</span>
@@ -122,7 +97,7 @@ export default function CanadaRRSP() {
             <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "12px", padding: "24px", marginBottom: "16px" }}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "16px" }}>
                 {[
-                  { label: "Tax Refund This Year", val: `$${fmt(taxRefund)}`, sub: `@ ${fmtDec(marginalRate * 100)}% marginal rate`, color: "#10B981" },
+                  { label: "Tax Refund This Year", val: `$${fmt(taxRefund)}`, sub: `@ ${fmtDec(marginalRate * 100)}% average saving`, color: "#10B981" },
                   { label: "Net Cost of Contribution", val: `$${fmt(netCost)}`, sub: `$${fmt(contrib)} − $${fmt(taxRefund)}`, color: "#4F46E5" },
                   { label: "RRSP at Retirement", val: `$${fmt(rrspBalance)}`, sub: `${yearsToRetire} yrs at 6% growth`, color: "#374151" },
                 ].map((i) => (
@@ -162,7 +137,7 @@ export default function CanadaRRSP() {
             )}
 
             <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "10px", padding: "12px 16px", fontSize: "11px", color: "#6B7280" }}>
-              ⚠️ 2025 RRSP limit: $32,490 or 18% of prior year earned income. RRSP deadline: March 3, 2025 (for 2024 tax year). Growth projection at 6% is illustrative — actual returns vary. Withdrawals are taxed as income. Consult a financial advisor.
+              ⚠️ 2027 RRSP limit: $35,390 or 18% of prior year earned income (2026 limit: $33,810). Contributions for the 2026 tax year are due by March 1, 2027. Your exact room is on your CRA Notice of Assessment. Tax saving uses 2027 rates. Growth projection at 6% is illustrative — actual returns vary. Withdrawals are taxed as income. Consult a financial advisor.
             </div>
           </>
         )}

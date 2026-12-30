@@ -4,6 +4,7 @@ import { useState } from "react";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import FAQ from "../../components/FAQ";
+import { calendarDiff, daysBetween, parseDate, toDateString } from "../../lib/dates";
 
 const FAQS = [
   { q: "How accurate is the age calculator?", a: "Very accurate. It calculates the exact difference between your birth date and today including leap years, accounting for months with different day counts." },
@@ -26,29 +27,18 @@ export default function AgeCalculator() {
 
   function calcAge() {
     if (!dob) return null;
-    const birth = new Date(dob);
-    const today = new Date();
+    const birth = parseDate(dob);
+    const today = parseDate(toDateString(new Date()));
     if (birth > today) return null;
 
-    let years = today.getFullYear() - birth.getFullYear();
-    let months = today.getMonth() - birth.getMonth();
-    let days = today.getDate() - birth.getDate();
-
-    if (days < 0) {
-      months--;
-      const prevMonth = new Date(today.getFullYear(), today.getMonth(), 0);
-      days += prevMonth.getDate();
-    }
-    if (months < 0) { years--; months += 12; }
-
-    const totalDays = Math.floor((today - birth) / (1000 * 60 * 60 * 24));
+    const { years, months, days, totalMonths } = calendarDiff(birth, today);
+    const totalDays = daysBetween(birth, today);
     const totalWeeks = Math.floor(totalDays / 7);
-    const totalMonths = years * 12 + months;
     const totalHours = totalDays * 24;
 
-    const nextBirthday = new Date(today.getFullYear(), birth.getMonth(), birth.getDate());
-    if (nextBirthday < today) nextBirthday.setFullYear(today.getFullYear() + 1);
-    const daysToNext = Math.ceil((nextBirthday - today) / (1000 * 60 * 60 * 24));
+    let nextBirthday = new Date(today.getFullYear(), birth.getMonth(), birth.getDate());
+    if (nextBirthday < today) nextBirthday = new Date(today.getFullYear() + 1, birth.getMonth(), birth.getDate());
+    const daysToNext = daysBetween(today, nextBirthday);
 
     return { years, months, days, totalDays, totalWeeks, totalMonths, totalHours, daysToNext };
   }
@@ -70,7 +60,7 @@ export default function AgeCalculator() {
 
         <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "12px", padding: "24px", marginBottom: "16px" }}>
           <label style={{ fontSize: "13px", color: "#6366F1", fontWeight: "500", display: "block", marginBottom: "8px" }}>Date of Birth</label>
-          <input type="date" value={dob} onChange={(e) => setDob(e.target.value)} max={new Date().toISOString().split("T")[0]}
+          <input type="date" value={dob} onChange={(e) => setDob(e.target.value)} max={toDateString(new Date())}
             style={{ width: "100%", border: "0.5px solid #C7D2FE", borderRadius: "8px", padding: "10px 12px", fontSize: "14px", outline: "none", background: "white", color: "#374151" }} />
         </div>
 

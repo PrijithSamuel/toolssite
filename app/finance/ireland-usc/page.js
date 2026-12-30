@@ -2,35 +2,15 @@
 import { useState } from "react";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
+import { USC_BANDS, calcUSC } from "../../lib/irelandTax";
 
 function fmt(n) { return Math.round(n).toLocaleString("en-IE"); }
 function fmtDec(n, d = 2) { return n.toLocaleString("en-IE", { minimumFractionDigits: d, maximumFractionDigits: d }); }
-
-const STANDARD_BANDS = [
-  { from: 0, to: 12012, rate: 0.5, label: "0.5% on first €12,012" },
-  { from: 12012, to: 25760, rate: 2, label: "2% on €12,013 – €25,760" },
-  { from: 25760, to: 70044, rate: 4, label: "4% on €25,761 – €70,044" },
-  { from: 70044, to: Infinity, rate: 8, label: "8% on balance above €70,044" },
-];
 
 const REDUCED_BANDS = [
   { from: 0, to: 12012, rate: 0.5, label: "0.5% on first €12,012" },
   { from: 12012, to: Infinity, rate: 2, label: "2% on balance (reduced rate)" },
 ];
-
-function calcUSCBands(income, bands) {
-  if (income <= 13000) return { total: 0, rows: [] };
-  const rows = [];
-  let total = 0;
-  for (const b of bands) {
-    if (income <= b.from) break;
-    const taxable = Math.min(income, b.to) - b.from;
-    const tax = taxable * (b.rate / 100);
-    rows.push({ label: b.label, taxable, tax, rate: b.rate });
-    total += tax;
-  }
-  return { total, rows };
-}
 
 export default function IrelandUSC() {
   const [incomeInput, setIncomeInput] = useState("55000");
@@ -40,8 +20,8 @@ export default function IrelandUSC() {
   const income = parseFloat(incomeInput) || 0;
 
   const useReduced = (isOver70 || hasMedicalCard) && income <= 60000;
-  const bands = useReduced ? REDUCED_BANDS : STANDARD_BANDS;
-  const { total: uscTotal, rows } = calcUSCBands(income, bands);
+  const bands = useReduced ? REDUCED_BANDS : USC_BANDS;
+  const { total: uscTotal, rows } = calcUSC(income, bands);
 
   const effectiveRate = income > 0 ? (uscTotal / income) * 100 : 0;
   const exempt = income <= 13000;
@@ -51,7 +31,7 @@ export default function IrelandUSC() {
       <Header breadcrumbs={[{ label: "Finance", href: "/finance" }, { label: "USC Calculator Ireland" }]} />
       <div style={{ maxWidth: "680px", margin: "0 auto", padding: "32px 24px" }}>
         <div style={{ marginBottom: "20px" }}>
-          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>USC Calculator Ireland 2025</h1>
+          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>USC Calculator Ireland 2027</h1>
           <p style={{ fontSize: "14px", color: "#6B7280" }}>Calculate your Universal Social Charge with a full band-by-band breakdown.</p>
         </div>
 
@@ -143,7 +123,7 @@ export default function IrelandUSC() {
             )}
 
             <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "10px", padding: "12px 16px", fontSize: "11px", color: "#6B7280" }}>
-              ⚠️ USC rates for 2025 per Revenue Ireland. USC applies to all income including rental income, dividends and foreign income. For PAYE employees, USC is deducted at source by the employer.
+              ⚠️ USC rates for 2027 per Budget 2027. USC applies to most income, including rental income, dividends and foreign income, but not to social welfare payments. For PAYE employees, USC is deducted at source by the employer.
             </div>
           </>
         )}

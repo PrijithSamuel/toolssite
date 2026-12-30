@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
+import { residentialStampDuty } from "../../lib/irelandTax";
 
 function fmt(n) { return Math.round(n).toLocaleString("en-IE"); }
 function fmtDec(n, d = 2) { return n.toLocaleString("en-IE", { minimumFractionDigits: d, maximumFractionDigits: d }); }
@@ -11,11 +12,6 @@ function calcMonthlyRepayment(principal, annualRate, years) {
   const r = annualRate / 100 / 12;
   const n = years * 12;
   return principal * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
-}
-
-function calcStampDuty(price) {
-  if (price <= 1000000) return price * 0.01;
-  return 1000000 * 0.01 + (price - 1000000) * 0.02;
 }
 
 const introStyle = { background:"white", border:"0.5px solid #E0E7FF", borderRadius:"12px", padding:"20px", marginBottom:"20px", fontSize:"14px", color:"#4B5563", lineHeight:"1.85" };
@@ -37,7 +33,8 @@ export default function IrelandMortgage() {
   const ltvPct = priceVal > 0 ? (mortgageAmount / priceVal) * 100 : 0;
   const depositPct = priceVal > 0 ? (depositVal / priceVal) * 100 : 0;
 
-  const maxLTV = buyerType === "ftb" ? 90 : 80;
+  const maxLTV = 90;
+  const incomeMultiple = buyerType === "ftb" ? 4 : 3.5;
   const minDepositPct = 100 - maxLTV;
   const minDeposit = priceVal * (minDepositPct / 100);
   const ltvWarning = ltvPct > maxLTV;
@@ -48,7 +45,7 @@ export default function IrelandMortgage() {
 
   const totalRepaid = mortgageType === "repayment" ? monthlyPayment * termVal * 12 : 0;
   const totalInterest = mortgageType === "repayment" ? totalRepaid - mortgageAmount : 0;
-  const stampDuty = priceVal > 0 ? calcStampDuty(priceVal) : 0;
+  const stampDuty = residentialStampDuty(priceVal).reduce((sum, r) => sum + r.amount, 0);
   const totalCost = priceVal + stampDuty;
 
   return (
@@ -56,12 +53,12 @@ export default function IrelandMortgage() {
       <Header breadcrumbs={[{ label: "Finance", href: "/finance" }, { label: "Mortgage Calculator Ireland" }]} />
       <div style={{ maxWidth: "740px", margin: "0 auto", padding: "32px 24px" }}>
         <div style={{ marginBottom: "20px" }}>
-          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>Mortgage Calculator Ireland 2025</h1>
+          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>Mortgage Calculator Ireland 2027</h1>
           <p style={{ fontSize: "14px", color: "#6B7280" }}>Estimate monthly repayments with Central Bank LTV rules and stamp duty.</p>
         </div>
 
         <div style={introStyle}>
-          The Irish mortgage market is regulated by the Central Bank of Ireland, which sets Loan-to-Value (LTV) limits that determine the minimum deposit required. First-time buyers can borrow up to 90% of the property value, requiring a minimum 10% deposit. Second and subsequent buyers face a stricter 80% LTV limit, requiring a 20% deposit. Stamp Duty is a significant additional cost in Irish property transactions: 1% on residential properties up to 1 million euros and 2% on the value above that threshold. This calculator includes Stamp Duty in the total cost of purchase, which many mortgage calculators omit — giving you a more accurate picture of the total cash needed to complete a property purchase in Ireland.
+          The Irish mortgage market is regulated by the Central Bank of Ireland, which sets Loan-to-Value (LTV) limits that determine the minimum deposit required. First-time buyers and second or subsequent buyers can both borrow up to 90% of the property value, requiring a minimum 10% deposit. First-time buyers can usually borrow up to 4 times their gross income, and other buyers up to 3.5 times. Stamp Duty is a significant additional cost in Irish property transactions: 1% on the first 1 million euros of a residential property, 2% on the next 500,000 euros and 6% on anything above 1.5 million euros. This calculator includes Stamp Duty in the total cost of purchase, which many mortgage calculators omit — giving you a more accurate picture of the total cash needed to complete a property purchase in Ireland.
         </div>
 
         <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "24px", marginBottom: "16px" }}>
@@ -69,7 +66,7 @@ export default function IrelandMortgage() {
           <div style={{ marginBottom: "18px" }}>
             <label style={{ fontSize: "12px", fontWeight: "600", color: "#374151", display: "block", marginBottom: "6px" }}>Buyer Type</label>
             <div style={{ display: "flex", gap: "8px" }}>
-              {[{ val: "ftb", label: "First-Time Buyer (max 90% LTV)" }, { val: "stb", label: "Second-Time Buyer (max 80% LTV)" }].map(({ val, label }) => (
+              {[{ val: "ftb", label: "First-Time Buyer (max 90% LTV)" }, { val: "stb", label: "Second-Time Buyer (max 90% LTV)" }].map(({ val, label }) => (
                 <button key={val} onClick={() => setBuyerType(val)} style={{ flex: 1, padding: "9px 12px", borderRadius: "8px", border: "0.5px solid #C7D2FE", background: buyerType === val ? "#4F46E5" : "white", color: buyerType === val ? "white" : "#374151", fontSize: "12px", cursor: "pointer", fontWeight: "500" }}>
                   {label}
                 </button>
@@ -163,7 +160,7 @@ export default function IrelandMortgage() {
             )}
 
             <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "10px", padding: "12px 16px", fontSize: "11px", color: "#6B7280" }}>
-              ⚠️ Illustrative only. Subject to Central Bank of Ireland LTV rules, lender income multiples (3.5× gross income), and credit assessment. Stamp duty rates as per Finance Act 2023.
+              ⚠️ Illustrative only. Subject to Central Bank of Ireland LTV rules, the {incomeMultiple}× gross income limit for this buyer type, and credit assessment. Buy-to-let loans have a lower 70% LTV limit. For a new home, stamp duty is charged on the price excluding VAT.
             </div>
           </>
         )}

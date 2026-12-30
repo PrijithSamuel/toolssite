@@ -4,40 +4,16 @@ import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import FAQ from "../../components/FAQ";
 import LastUpdated from "../../components/LastUpdated";
+import { PAYE_2027, PRSI_WEEKLY_THRESHOLD, calcPAYE, calcPRSI, calcUSC } from "../../lib/irelandTax";
 
 function fmt(n) { return Math.round(n).toLocaleString("en-IE"); }
 function fmtDec(n) { return n.toLocaleString("en-IE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 
-function calcUSC(income) {
-  if (income <= 13000) return 0;
-  let usc = 0;
-  usc += Math.min(income, 12012) * 0.005;
-  if (income > 12012) usc += (Math.min(income, 25760) - 12012) * 0.02;
-  if (income > 25760) usc += (Math.min(income, 70044) - 25760) * 0.04;
-  if (income > 70044) usc += (income - 70044) * 0.08;
-  return usc;
-}
-
-function calcPRSI(income) {
-  const threshold = 18304;
-  if (income <= threshold) return 0;
-  return income * 0.04;
-}
-
-function calcPAYE(income, maritalStatus) {
-  const band = maritalStatus === "married" ? 51000 : 42000;
-  const credits = maritalStatus === "married" ? 4150 : 3750;
-  let tax = 0;
-  tax += Math.min(income, band) * 0.20;
-  if (income > band) tax += (income - band) * 0.40;
-  return Math.max(0, tax - credits);
-}
-
 const IRELAND_TAX_FAQS = [
-  { q: "What is the standard rate cut-off point in Ireland?", a: "In 2025 the standard rate cut-off is €42,000 for single individuals and €51,000 for married couples with one income. Income up to this threshold is taxed at 20% and income above it at 40%. The cut-off increases for married couples and civil partners." },
-  { q: "What is USC and who is exempt?", a: "Universal Social Charge is a tax on gross income charged at tiered rates from 0.5% to 8%. You are fully exempt from USC if your total income is €13,000 or less in 2025. Medical card holders with income under €60,000 pay a reduced maximum rate of 2%." },
-  { q: "How do I claim the rent tax credit in Ireland?", a: "The rent tax credit of up to €1,000 (single) or €2,000 (jointly assessed couple) is claimed through Revenue's myAccount online portal. You claim it for the current year under 'Manage Tax 2025' and it is applied as a reduction to your income tax liability." },
-  { q: "Does PRSI count towards the State pension?", a: "Yes. Each week you pay PRSI at Class A adds a contribution record towards the State Contributory Pension. You need a minimum of 520 paid PRSI contributions (10 years) to qualify for any State pension. The full pension requires an average of 48 contributions per year over your working life." },
+  { q: "What is the standard rate cut-off point in Ireland?", a: "In 2027 the standard rate cut-off is €46,500 for single individuals and €55,500 for married couples with one income (€44,000 and €53,000 in 2026). Income up to this threshold is taxed at 20% and income above it at 40%. The cut-off increases for married couples and civil partners." },
+  { q: "What is USC and who is exempt?", a: "Universal Social Charge is a tax on gross income charged at tiered rates from 0.5% to 8%. You are fully exempt from USC if your total income is €13,000 or less. Medical card holders with income under €60,000 pay a reduced maximum rate of 2%." },
+  { q: "How do I claim the rent tax credit in Ireland?", a: "The rent tax credit of up to €1,150 (single) or €2,300 (jointly assessed couple) for 2027 is claimed through Revenue's myAccount online portal. You claim it for the current year under 'Manage Tax 2027' and it is applied as a reduction to your income tax liability." },
+  { q: "Does PRSI count towards the State pension?", a: "Yes. Each week you pay PRSI at Class A adds a contribution record towards the State Contributory Pension. You need at least 520 full-rate paid contributions (10 years) to qualify for the contributory State pension. How much you get depends on your total record." },
   { q: "What is the emergency tax rate in Ireland?", a: "If you start a new job without a valid Tax Credit Certificate from Revenue, your employer applies emergency tax. For the first 4 weeks you pay 20% on all income. After 4 weeks the rate increases to 40% on all income with no tax credits applied. Register with Revenue's myAccount to issue your employer a correct certificate immediately." },
 ];
 
@@ -48,13 +24,14 @@ export default function IrelandTax() {
   const salary = parseFloat(salaryInput) || 0;
 
   const paye = salary > 0 ? calcPAYE(salary, marital) : 0;
-  const usc = salary > 0 ? calcUSC(salary) : 0;
+  const usc = salary > 0 ? calcUSC(salary).total : 0;
   const prsi = salary > 0 ? calcPRSI(salary) : 0;
   const totalDed = paye + usc + prsi;
   const netAnnual = salary - totalDed;
   const netMonthly = netAnnual / 12;
   const effectiveRate = salary > 0 ? (totalDed / salary) * 100 : 0;
-  const marginalRate = salary > (marital === "married" ? 51000 : 42000) ? 40 : 20;
+  const marginalRate = salary > PAYE_2027[marital].band ? 40 : 20;
+  const paysPRSI = salary / 52 > PRSI_WEEKLY_THRESHOLD;
 
   const rows = salary > 0 ? [
     { label: "PAYE Income Tax", amount: paye, pct: salary > 0 ? (paye / salary * 100).toFixed(1) : "0", color: "#EF4444" },
@@ -67,14 +44,14 @@ export default function IrelandTax() {
       <Header breadcrumbs={[{ label: "Finance", href: "/finance" }, { label: "Irish Income Tax" }]} />
       <div style={{ maxWidth: "720px", margin: "0 auto", padding: "32px 24px" }}>
         <div style={{ marginBottom: "20px" }}>
-          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>Irish Income Tax Calculator 2025</h1>
-          <p style={{ fontSize: "14px", color: "#6B7280" }}>Calculate PAYE, USC and PRSI — Ireland&apos;s three income taxes for 2025.</p>
+          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>Irish Income Tax Calculator 2027</h1>
+          <p style={{ fontSize: "14px", color: "#6B7280" }}>Calculate PAYE, USC and PRSI — Ireland&apos;s three income taxes for 2027.</p>
         </div>
 
-        <LastUpdated date="January 2025" source="Revenue.ie" sourceUrl="https://www.revenue.ie" />
+        <LastUpdated date="December 2026 (Budget 2027)" source="KPMG Budget 2027 tables" sourceUrl="https://kpmg.com/ie/en/insights/tax/budget-2027/tax-rates-and-credits.html" />
 
         <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "20px", marginBottom: "20px", fontSize: "14px", color: "#4B5563", lineHeight: "1.8" }}>
-          Irish employees pay three separate taxes on their earnings: PAYE income tax (20% or 40%), Universal Social Charge (USC at tiered rates), and PRSI (Pay Related Social Insurance at 4%). Unlike most countries, these three charges are calculated and applied independently rather than as a single combined rate. For a single employee earning €50,000 in 2025, total deductions typically amount to around €13,000-14,000, leaving a net take-home of approximately €36,000-37,000. Tax credits — the personal credit of €1,875 and the PAYE credit of €1,875 — reduce your final PAYE liability and are automatically applied by your employer through the Revenue payroll system.
+          Irish employees pay three separate taxes on their earnings: PAYE income tax (20% or 40%), Universal Social Charge (USC at tiered rates), and PRSI (Pay Related Social Insurance at 4.35%, rising to 4.5% from October 2027). Unlike most countries, these three charges are calculated and applied independently rather than as a single combined rate. For a single employee earning €50,000 in 2027, total deductions come to about €9,700, leaving a net take-home of about €40,300. Tax credits — the personal credit of €2,125 and the employee credit of €2,125 — reduce your final PAYE liability and are automatically applied by your employer through the Revenue payroll system.
         </div>
 
         <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "24px", marginBottom: "16px" }}>
@@ -164,8 +141,8 @@ export default function IrelandTax() {
               <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "10px" }}>
                 {[
                   { label: "Marginal Rate", val: `${marginalRate}%` },
-                  { label: "Tax Credits", val: marital === "married" ? "€4,150" : "€3,750" },
-                  { label: "PRSI Class", val: salary > 18304 ? "A1 (4%)" : "Exempt" },
+                  { label: "Tax Credits", val: `€${fmt(PAYE_2027[marital].credits)}` },
+                  { label: "PRSI Class", val: paysPRSI ? "A1 (4.35% / 4.5%)" : "Exempt" },
                 ].map((i) => (
                   <div key={i.label} style={{ background: "#F8F9FF", borderRadius: "8px", padding: "12px", textAlign: "center" }}>
                     <div style={{ fontSize: "11px", color: "#9CA3AF" }}>{i.label}</div>
@@ -176,7 +153,7 @@ export default function IrelandTax() {
             </div>
 
             <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "10px", padding: "12px 16px", fontSize: "11px", color: "#6B7280" }}>
-              ⚠️ Estimate based on 2025 Revenue Ireland rates. Does not account for additional tax credits, SRCOP, pension contributions, or other deductions. Consult Revenue myAccount or a tax advisor for exact figures.
+              ⚠️ Estimate based on Budget 2027 rates. PRSI is averaged across the year because the rate rises from 4.35% to 4.5% on 1 October 2027. Does not account for additional tax credits, SRCOP, pension contributions, or other deductions. Consult Revenue myAccount or a tax advisor for exact figures.
             </div>
           </>
         )}

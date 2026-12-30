@@ -13,7 +13,8 @@ const GRADE_LABELS = [
 ];
 
 function getLabel(avg) {
-  return GRADE_LABELS.find((l) => avg >= l.from && avg <= l.to) || GRADE_LABELS[GRADE_LABELS.length - 1];
+  // Each label runs up to the start of the next, so an average of 1.45 is still "Sehr gut"
+  return GRADE_LABELS.findLast((l) => avg >= l.from);
 }
 
 let nextId = 1;

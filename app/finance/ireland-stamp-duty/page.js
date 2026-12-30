@@ -2,14 +2,10 @@
 import { useState } from "react";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
+import { residentialStampDuty } from "../../lib/irelandTax";
 
 function fmt(n) { return Math.round(n).toLocaleString("en-IE"); }
 function fmtDec(n, d = 2) { return n.toLocaleString("en-IE", { minimumFractionDigits: d, maximumFractionDigits: d }); }
-
-function calcResidential(val) {
-  if (val <= 1000000) return val * 0.01;
-  return 1000000 * 0.01 + (val - 1000000) * 0.02;
-}
 
 export default function IrelandStampDuty() {
   const [valueInput, setValueInput] = useState("350000");
@@ -23,16 +19,9 @@ export default function IrelandStampDuty() {
 
   if (val > 0) {
     if (propertyType === "residential") {
-      stampDuty = calcResidential(val);
-      rateLabel = val <= 1000000 ? "1% on full value" : "1% on first €1M + 2% above";
-      if (val <= 1000000) {
-        breakdown = [{ label: `1% on €${fmt(val)}`, amount: val * 0.01 }];
-      } else {
-        breakdown = [
-          { label: "1% on first €1,000,000", amount: 10000 },
-          { label: `2% on €${fmt(val - 1000000)} (balance)`, amount: (val - 1000000) * 0.02 },
-        ];
-      }
+      breakdown = residentialStampDuty(val);
+      stampDuty = breakdown.reduce((sum, r) => sum + r.amount, 0);
+      rateLabel = ["1% on full value", "1% on first €1M + 2% above", "1%, 2% and 6% bands"][breakdown.length - 1];
     } else if (propertyType === "commercial") {
       stampDuty = val * 0.075;
       rateLabel = "7.5% on commercial property";
@@ -48,14 +37,14 @@ export default function IrelandStampDuty() {
   const totalCost = val + stampDuty;
   const effectiveRate = val > 0 ? (stampDuty / val) * 100 : 0;
 
-  const QUICK = [250000, 350000, 500000, 750000, 1000000, 1500000];
+  const QUICK = [250000, 350000, 500000, 750000, 1000000, 1500000, 2000000];
 
   return (
     <main className="min-h-screen" style={{ background: "#F5F3FF" }}>
       <Header breadcrumbs={[{ label: "Finance", href: "/finance" }, { label: "Stamp Duty Ireland" }]} />
       <div style={{ maxWidth: "680px", margin: "0 auto", padding: "32px 24px" }}>
         <div style={{ marginBottom: "20px" }}>
-          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>Stamp Duty Calculator Ireland 2025</h1>
+          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>Stamp Duty Calculator Ireland 2027</h1>
           <p style={{ fontSize: "14px", color: "#6B7280" }}>Calculate stamp duty on residential, commercial property and land in Ireland.</p>
         </div>
 
@@ -85,7 +74,7 @@ export default function IrelandStampDuty() {
             <label style={{ fontSize: "12px", fontWeight: "600", color: "#374151", display: "block", marginBottom: "8px" }}>Property Type</label>
             <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
               {[
-                { val: "residential", label: "Residential Property", desc: "Houses, apartments, buy-to-let — 1% / 2%" },
+                { val: "residential", label: "Residential Property", desc: "Houses, apartments, buy-to-let — 1% / 2% / 6%" },
                 { val: "commercial", label: "Commercial Property", desc: "Offices, shops, industrial — 7.5%" },
                 { val: "land", label: "Non-Residential Land", desc: "Agricultural or development land — 7.5%" },
               ].map(({ val, label, desc }) => (
@@ -141,7 +130,7 @@ export default function IrelandStampDuty() {
             </div>
 
             <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "10px", padding: "12px 16px", fontSize: "11px", color: "#6B7280" }}>
-              ⚠️ Stamp duty rates as per Finance Act. First-time buyers may qualify for a refund on the 1% portion if building their first home (Help-to-Buy scheme applies to new builds). Consult a solicitor for your exact liability.
+              ⚠️ Rates per Revenue for documents signed on or after 2 October 2024. For a new home, enter the price excluding VAT. Buying three or more apartments in one block, or ten or more houses in 12 months, is taxed differently. Consult a solicitor for your exact liability.
             </div>
           </>
         )}

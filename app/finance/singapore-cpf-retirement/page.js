@@ -2,26 +2,30 @@
 import { useState } from "react";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
+import { calcCPF, getAllocation } from "../../lib/cpf";
 
 function fmt(n) { return Math.round(n).toLocaleString("en-SG"); }
 
-const BRS = 106500;
-const FRS = 213000;
-const ERS = 426000;
+// Sums for members turning 55 in 2027. The Enhanced sum is the 2027 top-up limit.
+const BRS = 114100;
+const FRS = 228200;
+const ERS = 456400;
 
-const CPF_LIFE_PAYOUTS = {
-  brs: { min: 900, max: 1000 },
-  frs: { min: 1650, max: 1800 },
-  ers: { min: 2450, max: 2650 },
-};
+// CPF Board payout estimates for the 2026 sums (110,200 / 220,400 / 440,800); 2027 estimates not yet published
+const CPF_LIFE_PAYOUTS = { brs: 950, frs: 1780, ers: 3440 };
 
 const SA_INTEREST = 0.04;
 const OA_INTEREST = 0.025;
 
-function projectBalance(current, annualContrib, years, rate) {
-  let bal = current;
-  for (let y = 0; y < years; y++) bal = (bal + annualContrib) * (1 + rate);
-  return bal;
+// Adds each year's contributions at that age's rates, up to age 55
+function projectTo55(oa, sa, salary, age) {
+  for (let a = age; a < 55; a++) {
+    const yearly = calcCPF(salary, a).total * 12;
+    const { oa: oaShare, sa: saShare } = getAllocation(a);
+    oa = (oa + yearly * oaShare) * (1 + OA_INTEREST);
+    sa = (sa + yearly * saShare) * (1 + SA_INTEREST);
+  }
+  return Math.round(oa + sa);
 }
 
 export default function SingaporeCPFRetirement() {
@@ -38,47 +42,37 @@ export default function SingaporeCPFRetirement() {
   const yearsto55 = Math.max(0, 55 - age);
   const yearsTo65 = Math.max(0, 65 - age);
 
-  // Monthly CPF contributions (assuming age <= 55, 20% emp + 17% empr)
-  const monthlySAContrib = Math.min(salary, 7400) * 0.06; // SA allocation ~6%
-  const monthlyOAContrib = Math.min(salary, 7400) * 0.23; // OA allocation ~23%
-  const annualSA = monthlySAContrib * 12;
-  const annualOA = monthlyOAContrib * 12;
+  const totalAt55 = projectTo55(oa, sa, salary, age);
 
-  const projSA55 = projectBalance(sa, annualSA, yearsto55, SA_INTEREST);
-  const projOA55 = projectBalance(oa, annualOA, yearsto55, OA_INTEREST);
-  const totalAt55 = Math.round(projSA55 + projOA55);
-
-  // At 55, SA is transferred to RA (Retirement Account)
+  // At 55, SA then OA savings move to the Retirement Account, up to the FRS
   const raBalance = Math.min(totalAt55, FRS);
+  const raYears = Math.min(10, yearsTo65);
+  const projRA65 = raBalance * Math.pow(1 + SA_INTEREST, raYears);
 
-  // Project RA to 65 (at 4%)
-  const projRA65 = projectBalance(raBalance, 0, 10, SA_INTEREST);
-
-  const metBRS = projRA65 >= BRS;
-  const metFRS = projRA65 >= FRS;
-  const metERS = projRA65 >= ERS;
-
+  // The retirement sums are the amounts needed at 55, so compare them with the balance at 55
+  const metBRS = totalAt55 >= BRS;
+  const metFRS = totalAt55 >= FRS;
+  const metERS = totalAt55 >= ERS;
   const retirementTier = metERS ? "ers" : metFRS ? "frs" : metBRS ? "brs" : "below_brs";
   const payout = retirementTier !== "below_brs" ? CPF_LIFE_PAYOUTS[retirementTier] : null;
-
-  const shortfall = !metFRS ? Math.max(0, FRS - projRA65) : 0;
+  const shortfall = !metFRS ? Math.max(0, FRS - totalAt55) : 0;
 
   return (
     <main className="min-h-screen" style={{ background: "#F5F3FF" }}>
       <Header breadcrumbs={[{ label: "Finance", href: "/finance" }, { label: "CPF Retirement Sum Singapore" }]} />
       <div style={{ maxWidth: "720px", margin: "0 auto", padding: "32px 24px" }}>
         <div style={{ marginBottom: "20px" }}>
-          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>CPF Retirement Sum Calculator Singapore 2025</h1>
+          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>CPF Retirement Sum Calculator Singapore 2027</h1>
           <p style={{ fontSize: "14px", color: "#6B7280" }}>Project your CPF balance at 55 and estimated CPF LIFE monthly payout at 65.</p>
         </div>
 
         <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "10px", padding: "12px 16px", marginBottom: "16px" }}>
-          <div style={{ fontSize: "12px", fontWeight: "600", color: "#374151", marginBottom: "6px" }}>2025 CPF Retirement Sums</div>
+          <div style={{ fontSize: "12px", fontWeight: "600", color: "#374151", marginBottom: "6px" }}>2027 CPF Retirement Sums</div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "8px" }}>
             {[
-              { label: "Basic (BRS)", val: BRS, payout: "~S$900–1,000/mo", color: "#6366F1" },
-              { label: "Full (FRS)", val: FRS, payout: "~S$1,650–1,800/mo", color: "#4F46E5" },
-              { label: "Enhanced (ERS)", val: ERS, payout: "~S$2,450–2,650/mo", color: "#7C3AED" },
+              { label: "Basic (BRS)", val: BRS, payout: "~S$950/mo*", color: "#6366F1" },
+              { label: "Full (FRS)", val: FRS, payout: "~S$1,780/mo*", color: "#4F46E5" },
+              { label: "Enhanced (ERS)", val: ERS, payout: "~S$3,440/mo*", color: "#7C3AED" },
             ].map((r) => (
               <div key={r.label} style={{ background: "white", borderRadius: "8px", padding: "10px", textAlign: "center" }}>
                 <div style={{ fontSize: "10px", color: "#9CA3AF" }}>{r.label}</div>
@@ -133,7 +127,7 @@ export default function SingaporeCPFRetirement() {
                 <div>
                   <div style={{ fontSize: "11px", color: "#6366F1", fontWeight: "600", marginBottom: "4px", textTransform: "uppercase" }}>Projected RA at Age 65</div>
                   <div style={{ fontSize: "32px", fontWeight: "700", color: metFRS ? "#10B981" : "#F97316" }}>S${fmt(projRA65)}</div>
-                  <div style={{ fontSize: "11px", color: "#9CA3AF" }}>RA growing at 4% for 10 years</div>
+                  <div style={{ fontSize: "11px", color: "#9CA3AF" }}>RA (up to the FRS) growing at 4% for {raYears} years</div>
                 </div>
               </div>
 
@@ -158,7 +152,7 @@ export default function SingaporeCPFRetirement() {
                   ✓ CPF LIFE Estimated Monthly Payout at 65 ({retirementTier.toUpperCase()} plan)
                 </div>
                 <div style={{ fontSize: "36px", fontWeight: "700", color: "#10B981" }}>
-                  S${fmt(payout.min)} – S${fmt(payout.max)}/month
+                  About S${fmt(payout)}/month
                 </div>
                 <div style={{ fontSize: "12px", color: "#6B7280", marginTop: "4px" }}>For life (annuity from age 65 onwards)</div>
               </div>
@@ -186,7 +180,7 @@ export default function SingaporeCPFRetirement() {
             )}
 
             <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "10px", padding: "12px 16px", fontSize: "11px", color: "#6B7280" }}>
-              ⚠️ Projection assumes constant salary, OW CPF rates (≤55), and CPF interest rates (OA 2.5%, SA/RA 4%). Actual balance depends on salary changes, housing withdrawals, MediSave usage, and CPF policy changes. Check actual balance at my.cpf.gov.sg.
+              ⚠️ *Payouts are CPF Board estimates for members turning 55 in 2026 (CPF LIFE Standard Plan). The Enhanced payout applies only if you choose to top up your Retirement Account to that amount. The sums rise for each later group turning 55, so younger members will need more than shown. Projection assumes constant salary, 2027 CPF rates, and CPF interest rates (OA 2.5%, SA/RA 4%). Actual balance depends on salary changes, housing withdrawals, MediSave usage, and CPF policy changes. Check actual balance at my.cpf.gov.sg.
             </div>
           </>
         )}

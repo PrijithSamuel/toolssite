@@ -6,20 +6,26 @@ import Footer from "../../components/Footer";
 function fmt(n) { return Math.round(n).toLocaleString("en-SG"); }
 function fmtDec(n, d = 2) { return n.toLocaleString("en-SG", { minimumFractionDigits: d, maximumFractionDigits: d }); }
 
-function calcBSD(price) {
-  let bsd = 0;
-  bsd += Math.min(price, 180000) * 0.01;
-  if (price > 180000) bsd += (Math.min(price, 360000) - 180000) * 0.02;
-  if (price > 360000) bsd += (Math.min(price, 1000000) - 360000) * 0.03;
-  if (price > 1000000) bsd += (Math.min(price, 1500000) - 1000000) * 0.04;
-  if (price > 1500000) bsd += (Math.min(price, 3000000) - 1500000) * 0.05;
-  if (price > 3000000) bsd += (price - 3000000) * 0.06;
-  return Math.round(bsd);
+const BSD_BANDS = [
+  { label: "First S$180,000", from: 0, to: 180000, rate: 0.01 },
+  { label: "Next S$180,000", from: 180000, to: 360000, rate: 0.02 },
+  { label: "Next S$640,000", from: 360000, to: 1000000, rate: 0.03 },
+  { label: "Next S$500,000", from: 1000000, to: 1500000, rate: 0.04 },
+  { label: "Next S$1,500,000", from: 1500000, to: 3000000, rate: 0.05 },
+  { label: "Above S$3,000,000", from: 3000000, to: Infinity, rate: 0.06 },
+];
+
+function getBSDRows(price, isResidential) {
+  return BSD_BANDS.filter((b) => price > b.from).map((b) => {
+    // The 6% top rate is for residential property only; other property stays at 5%
+    const rate = isResidential ? b.rate : Math.min(b.rate, 0.05);
+    return { label: `${b.label} @ ${Math.round(rate * 100)}%`, amount: (Math.min(price, b.to) - b.from) * rate };
+  });
 }
 
 const ABSD_RATES = {
   sc: [0, 0.20, 0.30],
-  pr: [0.05, 0.30, 0.30],
+  pr: [0.05, 0.30, 0.35],
   foreigner: [0.60, 0.60, 0.60],
   entity: [0.65, 0.65, 0.65],
 };
@@ -42,33 +48,23 @@ export default function SingaporeStampDuty() {
   const [propertyType, setPropertyType] = useState("residential");
 
   const priceVal = parseFloat(price) || 0;
-  const bsd = priceVal > 0 ? calcBSD(priceVal) : 0;
+  const bsdRows = getBSDRows(priceVal, propertyType === "residential");
+  // IRAS rounds stamp duty down to the nearest dollar
+  const bsd = Math.floor(bsdRows.reduce((sum, r) => sum + r.amount, 0) + 1e-6);
 
   const absdRates = ABSD_RATES[buyerType] || [0, 0, 0];
   const absdRateIdx = Math.min(propertyNo - 1, 2);
   const absdRate = propertyType === "residential" ? absdRates[absdRateIdx] : 0;
-  const absd = Math.round(priceVal * absdRate);
+  const absd = Math.floor(priceVal * absdRate + 1e-6);
   const totalSD = bsd + absd;
   const totalCost = priceVal + totalSD;
-
-  const bsdRows = priceVal > 0 ? [
-    { label: "First S$180,000 @ 1%", from: 0, to: 180000, rate: 0.01 },
-    { label: "Next S$180,000 @ 2%", from: 180000, to: 360000, rate: 0.02 },
-    { label: "Next S$640,000 @ 3%", from: 360000, to: 1000000, rate: 0.03 },
-    { label: "Next S$500,000 @ 4%", from: 1000000, to: 1500000, rate: 0.04 },
-    { label: "Next S$1,500,000 @ 5%", from: 1500000, to: 3000000, rate: 0.05 },
-    { label: "Above S$3,000,000 @ 6%", from: 3000000, to: Infinity, rate: 0.06 },
-  ].filter((r) => priceVal > r.from).map((r) => ({
-    label: r.label,
-    amount: (Math.min(priceVal, r.to === Infinity ? priceVal : r.to) - r.from) * r.rate,
-  })) : [];
 
   return (
     <main className="min-h-screen" style={{ background: "#F5F3FF" }}>
       <Header breadcrumbs={[{ label: "Finance", href: "/finance" }, { label: "Stamp Duty Singapore" }]} />
       <div style={{ maxWidth: "740px", margin: "0 auto", padding: "32px 24px" }}>
         <div style={{ marginBottom: "20px" }}>
-          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>Stamp Duty Calculator Singapore 2025</h1>
+          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>Stamp Duty Calculator Singapore 2027</h1>
           <p style={{ fontSize: "14px", color: "#6B7280" }}>BSD and ABSD for residential and non-residential properties — all buyer categories.</p>
         </div>
 
@@ -171,7 +167,7 @@ export default function SingaporeStampDuty() {
 
             {/* ABSD reference table */}
             <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", overflow: "hidden", marginBottom: "16px" }}>
-              <div style={{ padding: "12px 20px", borderBottom: "0.5px solid #E0E7FF", fontSize: "13px", fontWeight: "600", color: "#374151" }}>ABSD Rates Reference 2025</div>
+              <div style={{ padding: "12px 20px", borderBottom: "0.5px solid #E0E7FF", fontSize: "13px", fontWeight: "600", color: "#374151" }}>ABSD Rates Reference 2027</div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 80px 80px 80px", padding: "8px 20px", fontSize: "11px", fontWeight: "600", color: "#6B7280", background: "#F8F9FF", borderBottom: "0.5px solid #E0E7FF" }}>
                 <span>Buyer Type</span><span style={{ textAlign: "center" }}>1st Property</span><span style={{ textAlign: "center" }}>2nd Property</span><span style={{ textAlign: "center" }}>3rd+</span>
               </div>

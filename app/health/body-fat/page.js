@@ -21,7 +21,8 @@ const CATEGORIES = {
 };
 
 function getCategory(bf, gender) {
-  return CATEGORIES[gender].find((c) => bf >= c.min && bf <= c.max) ?? CATEGORIES[gender].at(-1);
+  // Each category runs up to the start of the next, so 17.5% counts as Fitness (14–17%)
+  return CATEGORIES[gender].findLast((c) => bf >= c.min);
 }
 
 function calcBodyFat(gender, height, neck, waist, hip) {

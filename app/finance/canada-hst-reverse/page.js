@@ -8,7 +8,7 @@ const PROVINCES = [
   { code: "BC", name: "British Columbia", gst: 0.05, hst: 0, pst: 0.07, label: "5% GST + 7% PST" },
   { code: "AB", name: "Alberta", gst: 0.05, hst: 0, pst: 0, label: "5% GST only" },
   { code: "QC", name: "Quebec", gst: 0.05, hst: 0, pst: 0.09975, pstLabel: "QST", label: "5% GST + 9.975% QST" },
-  { code: "NS", name: "Nova Scotia", gst: 0, hst: 0.15, pst: 0, label: "15% HST" },
+  { code: "NS", name: "Nova Scotia", gst: 0, hst: 0.14, pst: 0, label: "14% HST" },
   { code: "NB", name: "New Brunswick", gst: 0, hst: 0.15, pst: 0, label: "15% HST" },
   { code: "PE", name: "Prince Edward Island", gst: 0, hst: 0.15, pst: 0, label: "15% HST" },
   { code: "NL", name: "Newfoundland & Labrador", gst: 0, hst: 0.15, pst: 0, label: "15% HST" },
@@ -124,7 +124,7 @@ export default function CanadaHSTReverse() {
             <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "16px 20px", marginBottom: "16px" }}>
               <div style={{ fontSize: "12px", fontWeight: "600", color: "#374151", marginBottom: "10px" }}>Same receipt in every province</div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "6px" }}>
-                {[0.05, 0.12, 0.13, 0.14975, 0.15].map((r) => {
+                {[0.05, 0.11, 0.12, 0.13, 0.14, 0.14975, 0.15].map((r) => {
                   const pt = total / (1 + r);
                   const ta = total - pt;
                   return (

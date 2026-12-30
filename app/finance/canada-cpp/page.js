@@ -2,14 +2,14 @@
 import { useState } from "react";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
+import { CPP } from "../../lib/canadaTax";
 
 function fmt(n) { return Math.round(n).toLocaleString("en-CA"); }
 function fmtDec(n, d = 0) { return n.toLocaleString("en-CA", { minimumFractionDigits: d, maximumFractionDigits: d }); }
 
-const MAX_PENSIONABLE = 71300;
-const BASIC_EXEMPTION = 3500;
-const CPP_RATE = 0.0595;
-const MAX_ANNUAL_BENEFIT_65 = 17400;
+const MAX_PENSIONABLE = CPP.ympe;
+const BASIC_EXEMPTION = CPP.exemption;
+const MAX_ANNUAL_BENEFIT_65 = CPP.maxBenefitMonthly65 * 12;
 
 function calcCPP(avgEarnings, yearsContrib) {
   const cappedEarnings = Math.min(avgEarnings, MAX_PENSIONABLE);
@@ -56,10 +56,11 @@ export default function CanadaCPP() {
     const monthsDiff = (lateStart - earlyStart) * 12;
     const monthlyGain = lateMonthly - earlyMonthly;
     const monthsToBreakEven = (lateMonthly * monthsDiff) / monthlyGain;
-    breakEvenAge = lateStart + monthsToBreakEven / 12;
+    breakEvenAge = earlyStart + monthsToBreakEven / 12;
   }
 
-  const annualContrib = Math.min(earnings - BASIC_EXEMPTION, MAX_PENSIONABLE - BASIC_EXEMPTION) * CPP_RATE;
+  const annualContrib = Math.max(0, Math.min(earnings, CPP.ympe) - CPP.exemption) * CPP.rate
+    + Math.max(0, Math.min(earnings, CPP.yampe) - CPP.ympe) * CPP.rate2;
   const totalContribs = annualContrib * yrs;
 
   return (
@@ -67,12 +68,12 @@ export default function CanadaCPP() {
       <Header breadcrumbs={[{ label: "Finance", href: "/finance" }, { label: "CPP Calculator Canada" }]} />
       <div style={{ maxWidth: "720px", margin: "0 auto", padding: "32px 24px" }}>
         <div style={{ marginBottom: "20px" }}>
-          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>CPP Calculator Canada 2025</h1>
+          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>CPP Calculator Canada 2027</h1>
           <p style={{ fontSize: "14px", color: "#6B7280" }}>Estimate your Canada Pension Plan retirement benefit — compare early, standard and delayed CPP.</p>
         </div>
 
         <div style={introStyle}>
-          The Canada Pension Plan (CPP) is a mandatory contributory earnings-related social insurance program that provides retirement, disability, and survivor benefits to working Canadians. Unlike Old Age Security which is universal, CPP benefits are directly tied to your contribution history. The 2025 contribution rate is 5.95% on earnings between the basic exemption of 3,500 dollars and the Year&apos;s Maximum Pensionable Earnings of 71,300 dollars. The timing of when you begin receiving CPP has a dramatic impact on your monthly benefit: claiming at 60 reduces your monthly payment by up to 36% compared to the standard age of 65, while delaying until 70 increases it by up to 42%. The break-even age where delaying CPP generates more lifetime income than claiming early is typically around 74-75.
+          The Canada Pension Plan (CPP) is a mandatory contributory earnings-related social insurance program that provides retirement, disability, and survivor benefits to working Canadians. Unlike Old Age Security which is universal, CPP benefits are directly tied to your contribution history. The 2027 contribution rate is 5.75% on earnings between the basic exemption of 3,500 dollars and the Year&apos;s Maximum Pensionable Earnings of 76,700 dollars, plus 4% on earnings from there up to 87,400 dollars. The timing of when you begin receiving CPP has a dramatic impact on your monthly benefit: claiming at 60 reduces your monthly payment by up to 36% compared to the standard age of 65, while delaying until 70 increases it by up to 42%. The break-even age where delaying CPP generates more lifetime income than claiming early is typically around 74-75.
         </div>
 
         <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "24px", marginBottom: "16px" }}>
@@ -95,7 +96,7 @@ export default function CanadaCPP() {
                 <span style={{ position: "absolute", left: "10px", top: "50%", transform: "translateY(-50%)", color: "#6B7280" }}>$</span>
                 <input type="number" value={avgEarnings} onChange={(e) => setAvgEarnings(e.target.value)} style={{ width: "100%", border: "0.5px solid #C7D2FE", borderRadius: "8px", padding: "10px 12px 10px 24px", outline: "none", background: "white", fontSize: "16px", boxSizing: "border-box" }} />
               </div>
-              <div style={{ fontSize: "11px", color: "#9CA3AF", marginTop: "3px" }}>CPP max pensionable: $71,300</div>
+              <div style={{ fontSize: "11px", color: "#9CA3AF", marginTop: "3px" }}>CPP max pensionable: $76,700</div>
             </div>
             <div>
               <label style={{ fontSize: "12px", fontWeight: "600", color: "#374151", display: "block", marginBottom: "5px" }}>Planned Retirement Age (60–70)</label>
@@ -154,9 +155,7 @@ export default function CanadaCPP() {
               <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "16px 20px", marginBottom: "16px" }}>
                 <div style={{ fontSize: "13px", fontWeight: "600", color: "#374151", marginBottom: "8px" }}>Break-even Age</div>
                 <div style={{ fontSize: "13px", color: "#374151" }}>
-                  {retire < 65
-                    ? `Taking CPP at ${retire} vs waiting until 65: you break even at age <strong>${fmtDec(breakEvenAge, 1)}</strong>. If you live past ${fmtDec(breakEvenAge, 1)}, waiting until 65 pays more in total.`
-                    : `Delaying CPP to ${retire} vs taking at 65: you break even at age <strong>${fmtDec(breakEvenAge, 1)}</strong>. If you live past ${fmtDec(breakEvenAge, 1)}, delaying pays more in total.`}
+                  {retire < 65 ? `Taking CPP at ${retire} vs waiting until 65` : `Delaying CPP to ${retire} vs taking it at 65`}: you break even at about age <strong>{fmtDec(breakEvenAge, 1)}</strong>. If you live past that, {retire < 65 ? "waiting until 65" : "delaying"} pays more in total.
                 </div>
               </div>
             )}
@@ -165,9 +164,9 @@ export default function CanadaCPP() {
               <div style={{ fontSize: "13px", fontWeight: "600", color: "#374151", marginBottom: "10px" }}>Your CPP Contribution Summary</div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "10px" }}>
                 {[
-                  { label: "Annual contribution", val: `$${fmt(annualContrib)}` },
+                  { label: "Annual contribution (2027 rates)", val: `$${fmt(annualContrib)}` },
                   { label: "Total contributed over career", val: `$${fmt(totalContribs)}` },
-                  { label: "2025 max benefit (age 65)", val: "$1,450/mo" },
+                  { label: "2027 max benefit (age 65)", val: `$${fmt(CPP.maxBenefitMonthly65)}/mo` },
                 ].map((i) => (
                   <div key={i.label} style={{ background: "#F8F9FF", borderRadius: "8px", padding: "12px", textAlign: "center" }}>
                     <div style={{ fontSize: "11px", color: "#9CA3AF" }}>{i.label}</div>

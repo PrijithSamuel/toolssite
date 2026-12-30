@@ -2,26 +2,25 @@
 import { useState } from "react";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
+import { calendarDiff, daysBetween, parseDate, toDateString } from "../../lib/dates";
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 function calcDiff(d1str, d2str) {
-  const a = new Date(d1str + "T00:00:00");
-  const b = new Date(d2str + "T00:00:00");
-  const diff = Math.abs(b - a);
-  const days = Math.floor(diff / 86400000);
+  const a = parseDate(d1str);
+  const b = parseDate(d2str);
+  const [start, end] = a <= b ? [a, b] : [b, a];
+  const days = daysBetween(start, end);
   const weeks = Math.floor(days / 7);
   const hours = days * 24;
   const minutes = hours * 60;
-  const seconds = minutes * 60;
 
-  const [start, end] = a <= b ? [a, b] : [b, a];
-  let years = end.getFullYear() - start.getFullYear();
-  let months = end.getMonth() - start.getMonth();
-  if (months < 0) { years--; months += 12; }
+  const parts = calendarDiff(start, end);
+  const plural = (n, unit) => (n > 0 ? `${n} ${unit}${n !== 1 ? "s" : ""}` : null);
+  const breakdown = [plural(parts.years, "year"), plural(parts.months, "month"), plural(parts.days, "day")].filter(Boolean).join(", ");
 
   return {
-    days, weeks, hours, minutes, seconds, years, months: years * 12 + months,
+    days, weeks, hours, minutes, breakdown,
     startDay: DAYS[a.getDay()],
     endDay: DAYS[b.getDay()],
     isSame: days === 0,
@@ -29,8 +28,7 @@ function calcDiff(d1str, d2str) {
 }
 
 function today() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  return toDateString(new Date());
 }
 
 export default function DateDifference() {
@@ -82,9 +80,7 @@ export default function DateDifference() {
               <div style={{ fontSize: "48px", fontWeight: "300", color: "#4F46E5" }}>{result.days.toLocaleString()}</div>
               <div style={{ fontSize: "16px", color: "#6B7280" }}>days</div>
               <div style={{ fontSize: "13px", color: "#6B7280", marginTop: "6px" }}>
-                {result.years > 0 ? `${result.years} year${result.years !== 1 ? "s" : ""}, ` : ""}
-                {result.months % 12 > 0 ? `${result.months % 12} month${result.months % 12 !== 1 ? "s" : ""}, ` : ""}
-                {result.days % 7 > 0 ? `${result.days % 7} day${result.days % 7 !== 1 ? "s" : ""}` : ""}
+                {result.breakdown}
               </div>
             </div>
 

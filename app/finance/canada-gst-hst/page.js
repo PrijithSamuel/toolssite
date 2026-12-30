@@ -8,7 +8,7 @@ const PROVINCES = [
   { code: "BC", name: "British Columbia", gst: 0.05, hst: 0, pst: 0.07, label: "5% GST + 7% PST = 12%" },
   { code: "AB", name: "Alberta", gst: 0.05, hst: 0, pst: 0, label: "5% GST only" },
   { code: "QC", name: "Quebec", gst: 0.05, hst: 0, pst: 0.09975, pstLabel: "QST", label: "5% GST + 9.975% QST = 14.975%" },
-  { code: "NS", name: "Nova Scotia", gst: 0, hst: 0.15, pst: 0, label: "15% HST" },
+  { code: "NS", name: "Nova Scotia", gst: 0, hst: 0.14, pst: 0, label: "14% HST" },
   { code: "NB", name: "New Brunswick", gst: 0, hst: 0.15, pst: 0, label: "15% HST" },
   { code: "PE", name: "Prince Edward Island", gst: 0, hst: 0.15, pst: 0, label: "15% HST" },
   { code: "NL", name: "Newfoundland & Labrador", gst: 0, hst: 0.15, pst: 0, label: "15% HST" },
@@ -45,7 +45,7 @@ export default function CanadaGSTHST() {
       <Header breadcrumbs={[{ label: "Finance", href: "/finance" }, { label: "GST HST Calculator Canada" }]} />
       <div style={{ maxWidth: "700px", margin: "0 auto", padding: "32px 24px" }}>
         <div style={{ marginBottom: "20px" }}>
-          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>GST HST Calculator Canada 2025</h1>
+          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>GST HST Calculator Canada 2027</h1>
           <p style={{ fontSize: "14px", color: "#6B7280" }}>Calculate GST, HST and PST for all Canadian provinces and territories.</p>
         </div>
 
@@ -126,7 +126,7 @@ export default function CanadaGSTHST() {
             <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "16px 20px" }}>
               <div style={{ fontSize: "12px", fontWeight: "600", color: "#374151", marginBottom: "10px" }}>Quick comparison — same amount, all rates</div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "8px" }}>
-                {[{ label: "5% GST only", rate: 0.05 }, { label: "13% HST (ON)", rate: 0.13 }, { label: "15% HST (NS/NB)", rate: 0.15 }].map((r) => {
+                {[{ label: "5% GST only", rate: 0.05 }, { label: "13% HST (ON)", rate: 0.13 }, { label: "14% HST (NS)", rate: 0.14 }, { label: "15% HST (NB/NL/PE)", rate: 0.15 }].map((r) => {
                   const t = mode === "add" ? val * r.rate : val - val / (1 + r.rate);
                   const g = mode === "add" ? val + t : val;
                   return (
