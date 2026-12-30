@@ -71,7 +71,7 @@ export default function PasswordGenerator() {
         </div>
 
         <div style={introStyle}>
-          A strong password is your first line of defence against unauthorised account access. Security experts recommend passwords of at least 16 characters that combine uppercase letters, lowercase letters, numbers, and special characters — with no dictionary words, names, or predictable patterns. This generator uses your browser's built-in cryptographic random number generator (window.crypto.getRandomValues) — the same standard used by security applications — to produce passwords that are genuinely unpredictable. Generated passwords are never transmitted, logged, or stored anywhere. Adjust length and character types to match the requirements of any website or application.
+          A strong password is your first line of defence against unauthorised account access. Security experts recommend passwords of at least 16 characters that combine uppercase letters, lowercase letters, numbers, and special characters — with no dictionary words, names, or predictable patterns. This generator uses your browser&apos;s built-in cryptographic random number generator (window.crypto.getRandomValues) — the same standard used by security applications — to produce passwords that are genuinely unpredictable. Generated passwords are never transmitted, logged, or stored anywhere. Adjust length and character types to match the requirements of any website or application.
         </div>
 
         <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "12px", padding: "24px", display: "flex", flexDirection: "column", gap: "20px" }}>

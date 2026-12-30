@@ -56,7 +56,7 @@ export default function RemoveDuplicates() {
         </div>
 
         <div style={introStyle}>
-          Removing duplicate lines is a common data cleaning task when working with email lists, keyword lists, product catalogues, and database exports. Duplicate entries inflate list sizes, cause errors in mail merges, and skew data analysis. This tool removes every repeated line, keeping only the first occurrence of each unique line. The case-sensitive option treats "Apple" and "apple" as different entries — useful for programming where case matters. Whitespace trimming removes leading and trailing spaces before comparison, so " apple " and "apple" are treated as the same line even if they appear differently in the raw text.
+          Removing duplicate lines is a common data cleaning task when working with email lists, keyword lists, product catalogues, and database exports. Duplicate entries inflate list sizes, cause errors in mail merges, and skew data analysis. This tool removes every repeated line, keeping only the first occurrence of each unique line. The case-sensitive option treats &quot;Apple&quot; and &quot;apple&quot; as different entries — useful for programming where case matters. Whitespace trimming removes leading and trailing spaces before comparison, so &quot; apple &quot; and &quot;apple&quot; are treated as the same line even if they appear differently in the raw text.
         </div>
 
         <div style={{ display: "flex", gap: "20px", marginBottom: "14px" }}>

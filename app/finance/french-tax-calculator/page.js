@@ -112,7 +112,7 @@ export default function FrenchTaxCalculator() {
                 );
               })}
               <div style={{ fontSize: "11px", color: "#9CA3AF", marginTop: "10px" }}>
-                * Estimation basée sur le barème 2024. Ne tient pas compte des déductions, crédits d'impôt, ou cotisations sociales.
+                * Estimation basée sur le barème 2024. Ne tient pas compte des déductions, crédits d&apos;impôt, ou cotisations sociales.
               </div>
             </div>
           </>

@@ -120,7 +120,7 @@ export default function RunningPace() {
     );
   }
 
-  function TimeInputs({ h, setH, m, setM, s, setS, label }) {
+  function renderTimeInputs({ h, setH, m, setM, s, setS, label }) {
     return (
       <div>
         <label style={{ fontSize: "12px", fontWeight: "500", color: "#374151", display: "block", marginBottom: "6px" }}>{label}</label>
@@ -142,7 +142,7 @@ export default function RunningPace() {
     );
   }
 
-  function PaceInputs({ m, setM, s, setS, label }) {
+  function renderPaceInputs({ m, setM, s, setS, label }) {
     return (
       <div>
         <label style={{ fontSize: "12px", fontWeight: "500", color: "#374151", display: "block", marginBottom: "6px" }}>{label} (min:sec / {unit})</label>
@@ -203,7 +203,7 @@ export default function RunningPace() {
                 <input type="number" value={p1Dist} onChange={(e) => setP1Dist(e.target.value)} placeholder="10" min="0" style={inp} />
                 <QuickDistBtns setter={setP1Dist} />
               </div>
-              <TimeInputs h={p1H} setH={setP1H} m={p1M} setM={setP1M} s={p1S} setS={setP1S} label="Finish time" />
+              {renderTimeInputs({ h: p1H, setH: setP1H, m: p1M, setM: setP1M, s: p1S, setS: setP1S, label: "Finish time" })}
             </div>
           )}
 
@@ -214,14 +214,14 @@ export default function RunningPace() {
                 <input type="number" value={p2Dist} onChange={(e) => setP2Dist(e.target.value)} placeholder="10" min="0" style={inp} />
                 <QuickDistBtns setter={setP2Dist} />
               </div>
-              <PaceInputs m={p2PaceM} setM={setP2PaceM} s={p2PaceS} setS={setP2PaceS} label="Pace" />
+              {renderPaceInputs({ m: p2PaceM, setM: setP2PaceM, s: p2PaceS, setS: setP2PaceS, label: "Pace" })}
             </div>
           )}
 
           {tab === "distance" && (
             <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-              <TimeInputs h={p3H} setH={setP3H} m={p3M} setM={setP3M} s={p3S} setS={setP3S} label="Time available" />
-              <PaceInputs m={p3PaceM} setM={setP3PaceM} s={p3PaceS} setS={setP3PaceS} label="Pace" />
+              {renderTimeInputs({ h: p3H, setH: setP3H, m: p3M, setM: setP3M, s: p3S, setS: setP3S, label: "Time available" })}
+              {renderPaceInputs({ m: p3PaceM, setM: setP3PaceM, s: p3PaceS, setS: setP3PaceS, label: "Pace" })}
             </div>
           )}
         </div>

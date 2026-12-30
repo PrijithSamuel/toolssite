@@ -84,7 +84,7 @@ export default function MergePDF() {
         </div>
 
         <div style={introStyle}>
-          Merging PDF files is one of the most common document tasks — combining a scanned contract with its cover letter, assembling a multi-chapter report, or joining bank statements into one file for a mortgage application. QuikToolkit's PDF merger combines any number of PDF files directly in your browser using the pdf-lib library. Your documents never leave your device. No account is needed, no file size limits are imposed by a server, and no watermark is added to the output. Simply upload, reorder if needed, and download the merged file in seconds.
+          Merging PDF files is one of the most common document tasks — combining a scanned contract with its cover letter, assembling a multi-chapter report, or joining bank statements into one file for a mortgage application. QuikToolkit&apos;s PDF merger combines any number of PDF files directly in your browser using the pdf-lib library. Your documents never leave your device. No account is needed, no file size limits are imposed by a server, and no watermark is added to the output. Simply upload, reorder if needed, and download the merged file in seconds.
         </div>
 
         <PrivacyBanner />
@@ -147,7 +147,7 @@ export default function MergePDF() {
       <div style={wrap}>
         <div style={card}>
           <h2 style={h2s}>Key Features of Our PDF Merger</h2>
-          <p style={ps}>QuikToolkit's PDF merge tool combines multiple PDF documents into a single file entirely within your browser. Unlike other tools that require you to upload sensitive files to a remote server, all processing is handled locally using the pdf-lib JavaScript library. Your documents are never transmitted anywhere.</p>
+          <p style={ps}>QuikToolkit&apos;s PDF merge tool combines multiple PDF documents into a single file entirely within your browser. Unlike other tools that require you to upload sensitive files to a remote server, all processing is handled locally using the pdf-lib JavaScript library. Your documents are never transmitted anywhere.</p>
           <p style={psL}>You can merge unlimited files with no restrictions on page count or file size. Drag to reorder files before merging to control the final page sequence. The output is a clean PDF with no watermark, no metadata from this tool added, and no quality reduction.</p>
         </div>
         <div style={card}>

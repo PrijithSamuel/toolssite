@@ -78,7 +78,7 @@ export default function Stopwatch() {
 
         <div style={wrap}>
           <div style={card}>
-            <p style={ps}>This online stopwatch measures elapsed time with millisecond precision using the browser's high-resolution performance timer. It supports lap recording — tap Lap during a run to record split times without stopping the overall timer. Common uses include timing athletic training intervals, measuring task completion time for productivity analysis, conducting timed presentations or speeches, running classroom exercises with time limits, and timing cooking or science experiments that require precise elapsed time measurement.</p>
+            <p style={ps}>This online stopwatch measures elapsed time with millisecond precision using the browser&apos;s high-resolution performance timer. It supports lap recording — tap Lap during a run to record split times without stopping the overall timer. Common uses include timing athletic training intervals, measuring task completion time for productivity analysis, conducting timed presentations or speeches, running classroom exercises with time limits, and timing cooking or science experiments that require precise elapsed time measurement.</p>
           </div>
         </div>
 

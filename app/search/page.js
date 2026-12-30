@@ -60,15 +60,15 @@ function SearchContent() {
       {query.trim() !== "" && results.length === 0 && (
         <div style={{ textAlign: "center", padding: "60px 24px" }}>
           <div style={{ fontSize: "48px", marginBottom: "16px" }}>🔍</div>
-          <h2 style={{ fontSize: "18px", fontWeight: "500", color: "#1E1B4B", marginBottom: "8px" }}>No tools found for "{query}"</h2>
-          <p style={{ fontSize: "14px", color: "#6B7280" }}>Try searching for "PDF", "calculator", "image" or "converter"</p>
+          <h2 style={{ fontSize: "18px", fontWeight: "500", color: "#1E1B4B", marginBottom: "8px" }}>No tools found for &quot;{query}&quot;</h2>
+          <p style={{ fontSize: "14px", color: "#6B7280" }}>Try searching for &quot;PDF&quot;, &quot;calculator&quot;, &quot;image&quot; or &quot;converter&quot;</p>
         </div>
       )}
 
       {results.length > 0 && (
         <div>
           <p style={{ fontSize: "13px", color: "#6366F1", fontWeight: "500", marginBottom: "14px" }}>
-            {results.length} result{results.length > 1 ? "s" : ""} for "{query}"
+            {results.length} result{results.length > 1 ? "s" : ""} for &quot;{query}&quot;
           </p>
           <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
             {results.map((tool) => (

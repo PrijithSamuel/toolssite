@@ -73,7 +73,7 @@ export default function FractionCalculator() {
 
   const inp = { border: "0.5px solid #C7D2FE", borderRadius: "8px", padding: "10px", outline: "none", background: "white", fontSize: "22px", textAlign: "center", width: "70px", boxSizing: "border-box" };
 
-  function Fraction({ n, d, setN, setD }) {
+  function renderFraction({ n, d, setN, setD }) {
     return (
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "4px" }}>
         <input type="number" value={n} onChange={(e) => setN(e.target.value)} style={inp} />
@@ -94,7 +94,7 @@ export default function FractionCalculator() {
 
         <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "28px 24px", marginBottom: "16px" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "16px", flexWrap: "wrap" }}>
-            <Fraction n={n1} d={d1} setN={setN1} setD={setD1} />
+            {renderFraction({ n: n1, d: d1, setN: setN1, setD: setD1 })}
 
             <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
               {OPS.map((o) => (
@@ -104,7 +104,7 @@ export default function FractionCalculator() {
               ))}
             </div>
 
-            <Fraction n={n2} d={d2} setN={setN2} setD={setD2} />
+            {renderFraction({ n: n2, d: d2, setN: setN2, setD: setD2 })}
 
             <div style={{ fontSize: "28px", color: "#D1D5DB" }}>=</div>
 

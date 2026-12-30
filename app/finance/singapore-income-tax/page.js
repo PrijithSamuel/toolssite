@@ -101,7 +101,7 @@ export default function SingaporeIncomeTax() {
         </div>
         <LastUpdated date="January 2025" source="Inland Revenue Authority of Singapore" sourceUrl="https://www.iras.gov.sg" />
         <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "20px", marginBottom: "20px", fontSize: "14px", color: "#4B5563", lineHeight: "1.8" }}>
-          Singapore's personal income tax system is designed to keep the burden low for middle-income earners. The first S$20,000 of chargeable income is tax-free, and rates rise gradually to a top rate of 24% on income above S$1,000,000 for residents. A wide range of personal reliefs — CPF contributions, parent relief, course fees and more — reduce taxable income, subject to a combined relief cap of S$80,000. Non-residents pay a flat 24% (or 15%, whichever is higher) with no reliefs available. Singapore does not tax capital gains or dividends.
+          Singapore&apos;s personal income tax system is designed to keep the burden low for middle-income earners. The first S$20,000 of chargeable income is tax-free, and rates rise gradually to a top rate of 24% on income above S$1,000,000 for residents. A wide range of personal reliefs — CPF contributions, parent relief, course fees and more — reduce taxable income, subject to a combined relief cap of S$80,000. Non-residents pay a flat 24% (or 15%, whichever is higher) with no reliefs available. Singapore does not tax capital gains or dividends.
         </div>
         <div style={{ marginBottom: "20px" }}>
         </div>

@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export const metadata = {
   title: "Privacy Policy | QuikToolkit",
   description: "Privacy Policy for QuikToolkit — Free Online Tools",
@@ -8,7 +10,7 @@ export default function PrivacyPolicy() {
     <main className="min-h-screen bg-white">
       <header className="border-b border-gray-100 px-6 py-4">
         <div className="max-w-3xl mx-auto">
-          <a href="/" className="text-gray-400 hover:text-gray-600 text-sm">← Home</a>
+          <Link href="/" className="text-gray-400 hover:text-gray-600 text-sm">← Home</Link>
         </div>
       </header>
 

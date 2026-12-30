@@ -161,7 +161,7 @@ export default function AreaCalculator() {
 
             {shape === "triangle" && (
               <div style={{ fontSize: "11px", color: "#9CA3AF", marginTop: "-4px", marginBottom: "4px" }}>
-                Fill base + height OR all three sides (Heron's formula)
+                Fill base + height OR all three sides (Heron&apos;s formula)
               </div>
             )}
           </div>

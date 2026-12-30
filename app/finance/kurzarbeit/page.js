@@ -120,7 +120,7 @@ export default function Kurzarbeit() {
         )}
 
         <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "10px", padding: "12px 16px", marginTop: "14px", fontSize: "11px", color: "#6B7280" }}>
-          ⚠️ Approximate values based on 2024 German tax law (Steuerklasse 1). Actual Kurzarbeitergeld amount is determined by the Bundesagentur für Arbeit. Consult your employer's HR department for exact figures.
+          ⚠️ Approximate values based on 2024 German tax law (Steuerklasse 1). Actual Kurzarbeitergeld amount is determined by the Bundesagentur für Arbeit. Consult your employer&apos;s HR department for exact figures.
         </div>
       </div>
       <Footer />

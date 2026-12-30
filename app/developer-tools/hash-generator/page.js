@@ -140,7 +140,7 @@ export default function HashGenerator() {
         <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "12px", padding: "16px", marginTop: "16px" }}>
           <div style={{ fontSize: "12px", fontWeight: "500", color: "#374151", marginBottom: "4px" }}>About these hashes</div>
           <p style={{ fontSize: "12px", color: "#6B7280", margin: 0, lineHeight: "1.6" }}>
-            MD5 is implemented in pure JavaScript. SHA-1 and SHA-256 use the browser's built-in Web Crypto API for accuracy. All hashing happens entirely in your browser — no data is sent anywhere.
+            MD5 is implemented in pure JavaScript. SHA-1 and SHA-256 use the browser&apos;s built-in Web Crypto API for accuracy. All hashing happens entirely in your browser — no data is sent anywhere.
           </p>
         </div>
       </div>

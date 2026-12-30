@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export const metadata = {
   title: "Terms of Service | QuikToolkit",
   description: "Terms of Service for QuikToolkit — Free Online Tools",
@@ -8,7 +10,7 @@ export default function Terms() {
     <main className="min-h-screen bg-white">
       <header className="border-b border-gray-100 px-6 py-4">
         <div className="max-w-3xl mx-auto">
-          <a href="/" className="text-gray-400 hover:text-gray-600 text-sm">← Home</a>
+          <Link href="/" className="text-gray-400 hover:text-gray-600 text-sm">← Home</Link>
         </div>
       </header>
 
@@ -36,7 +38,7 @@ export default function Terms() {
 
           <section>
             <h2 className="text-lg font-semibold text-gray-900 mb-2">3. Disclaimer of Warranties</h2>
-            <p>QuikToolkit is provided "as is" without any warranties of any kind. We do not guarantee that the tools will be error-free, uninterrupted or produce accurate results at all times. Use the tools at your own risk.</p>
+            <p>QuikToolkit is provided &quot;as is&quot; without any warranties of any kind. We do not guarantee that the tools will be error-free, uninterrupted or produce accurate results at all times. Use the tools at your own risk.</p>
           </section>
 
           <section>

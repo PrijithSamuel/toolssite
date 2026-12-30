@@ -185,7 +185,7 @@ export default function ClothingSize() {
         <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "12px", padding: "16px 20px" }}>
           <div style={{ fontSize: "13px", fontWeight: "600", color: "#4F46E5", marginBottom: "6px" }}>ℹ️ Shopping tip</div>
           <div style={{ fontSize: "13px", color: "#374151", lineHeight: "1.6" }}>
-            Sizes can vary by brand. When shopping internationally on <strong>AliExpress</strong>, <strong>Amazon</strong> or <strong>Zara</strong>, always check the brand's own size chart and measure your actual body dimensions — especially chest, waist and hips for clothes, and foot length in cm for shoes.
+            Sizes can vary by brand. When shopping internationally on <strong>AliExpress</strong>, <strong>Amazon</strong> or <strong>Zara</strong>, always check the brand&apos;s own size chart and measure your actual body dimensions — especially chest, waist and hips for clothes, and foot length in cm for shoes.
           </div>
         </div>
       </div>

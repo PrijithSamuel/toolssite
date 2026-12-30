@@ -146,7 +146,7 @@ export default function AboutPage() {
         <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "14px", padding: "28px", textAlign: "center" }}>
           <h2 style={{ fontSize: "18px", fontWeight: "600", color: "#1E1B4B", marginBottom: "10px" }}>Get in Touch</h2>
           <p style={{ fontSize: "15px", color: "#4B5563", marginBottom: "18px", lineHeight: "1.6" }}>
-            Have a suggestion or found a bug? We'd love to hear from you.
+            Have a suggestion or found a bug? We&apos;d love to hear from you.
           </p>
           <Link
             href="/contact"
