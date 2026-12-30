@@ -185,9 +185,6 @@ export default function sitemap() {
     "/developer-tools/image-to-base64",
     "/developer-tools/css-gradient",
     "/developer-tools/password-strength",
-    // SEO Tools
-    "/seo-tools/meta-tag-generator",
-    "/seo-tools/word-density",
     // Timer Tools
     "/timer-tools",
     "/timer-tools/stopwatch",
@@ -216,16 +213,6 @@ export default function sitemap() {
     "/date-tools/date-difference",
     "/date-tools/days-until",
     "/date-tools/unix-timestamp",
-    // Food Tools
-    "/food-tools",
-    "/food-tools/recipe-converter",
-    "/food-tools/cooking-converter",
-    "/food-tools/calorie-counter",
-    // Student Tools
-    "/student-tools",
-    "/student-tools/grade-calculator",
-    "/student-tools/study-timer",
-    "/student-tools/citation-generator",
     // Engineering Tools
     "/engineering",
     "/engineering/ohms-law",

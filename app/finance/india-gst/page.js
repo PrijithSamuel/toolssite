@@ -4,11 +4,10 @@ import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 
 const GST_RATES = [
-  { rate: 0, label: "0% — Exempt", examples: ["Fresh food", "Education", "Healthcare"] },
-  { rate: 5, label: "5% — Essential", examples: ["Packaged food", "Medicines", "Economy travel"] },
-  { rate: 12, label: "12% — Standard", examples: ["Clothing", "Mobile phones", "Processed food"] },
-  { rate: 18, label: "18% — Standard", examples: ["Electronics", "AC", "Financial services", "Restaurants"] },
-  { rate: 28, label: "28% — Luxury", examples: ["Cars", "Luxury items", "Tobacco", "Pan masala"] },
+  { rate: 0, label: "0% — Nil / Exempt", examples: ["Fresh food", "Education", "Healthcare", "Individual life & health insurance"] },
+  { rate: 5, label: "5% — Essential", examples: ["Most packaged food", "Most medicines", "Clothing up to ₹2,500", "Most restaurants", "Economy flights"] },
+  { rate: 18, label: "18% — Standard", examples: ["Electronics", "Mobile phones", "AC", "Small cars", "Clothing above ₹2,500", "Financial services"] },
+  { rate: 40, label: "40% — Luxury & sin goods", examples: ["Larger cars", "Motorcycles above 350cc", "Sugary & caffeinated drinks", "Cigarettes", "Pan masala"] },
 ];
 
 const QUICK = [100, 500, 1000, 5000, 10000];
@@ -34,8 +33,9 @@ export default function IndiaGST() {
       <Header breadcrumbs={[{ label: "Finance", href: "/finance" }, { label: "GST Calculator India" }]} />
       <div style={{ maxWidth: "720px", margin: "0 auto", padding: "32px 24px" }}>
         <div style={{ marginBottom: "20px" }}>
-          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>GST Calculator India 2025</h1>
+          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>GST Calculator India</h1>
           <p style={{ fontSize: "14px", color: "#6B7280" }}>Calculate CGST + SGST (intra-state) or IGST (inter-state) — add or remove GST instantly.</p>
+          <p style={{ fontSize: "12px", color: "#6B7280", marginTop: "6px" }}>The 12% and 28% rates were replaced on 22 September 2025 (1 February 2026 for tobacco and pan masala). Examples are a guide only, and some items have special rates, such as 3% on gold.</p>
         </div>
 
         <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "24px", marginBottom: "16px" }}>
@@ -143,8 +143,8 @@ export default function IndiaGST() {
 
             <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "14px 20px" }}>
               <div style={{ fontSize: "12px", fontWeight: "600", color: "#374151", marginBottom: "10px" }}>Quick reference — same ₹{fmt(val)} at all rates</div>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: "6px" }}>
-                {[0, 5, 12, 18, 28].map((r) => {
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "6px" }}>
+                {[0, 5, 18, 40].map((r) => {
                   const t = mode === "add" ? val * (r / 100) : val - val / (1 + r / 100);
                   const g = mode === "add" ? val + t : val;
                   return (

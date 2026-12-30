@@ -162,7 +162,7 @@ const tools = [
 
   // India Finance Tools
   { name: "Income Tax Calculator India FY 2025-26", description: "Old vs New Regime — 87A rebate, 80C/80D deductions, cess, monthly TDS India", href: "/finance/india-income-tax", category: "Finance", icon: "🇮🇳", badge: "New" },
-  { name: "GST Calculator India 2025", description: "CGST SGST IGST — add or remove GST at 5%, 12%, 18%, 28% India", href: "/finance/india-gst", category: "Finance", icon: "🧾", badge: "New" },
+  { name: "GST Calculator India", description: "CGST SGST IGST — add or remove GST at 5%, 18%, 40% India", href: "/finance/india-gst", category: "Finance", icon: "🧾", badge: "New" },
   { name: "SIP Calculator India 2025", description: "Mutual fund SIP returns calculator with step-up SIP and year-wise growth India", href: "/finance/india-sip", category: "Finance", icon: "📈", badge: "New" },
   { name: "HRA Calculator India 2025", description: "HRA exemption under Section 10(13A) — metro/non-metro, tax saving India", href: "/finance/india-hra", category: "Finance", icon: "🏠", badge: "New" },
   { name: "PPF Calculator India 2025", description: "Public Provident Fund at 7.1% p.a. — EEE tax status, 80C benefit India", href: "/finance/india-ppf", category: "Finance", icon: "🏦", badge: "New" },

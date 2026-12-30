@@ -47,7 +47,7 @@ const tools = [
   { name: "CPP Benefits Calculator Canada 🇨🇦", description: "Estimate CPP retirement benefit — early, standard and delayed 2025", href: "/finance/canada-cpp", icon: "👴" },
   { name: "HST Reverse Calculator Canada 🇨🇦", description: "Remove HST/GST from receipt total — all provinces, for expense reports", href: "/finance/canada-hst-reverse", icon: "🔄" },
   { name: "Income Tax Calculator India FY 2025-26 🇮🇳", description: "Old vs New Regime — 87A rebate, 80C/80D deductions, cess, monthly TDS", href: "/finance/india-income-tax", icon: "🇮🇳" },
-  { name: "GST Calculator India 🇮🇳", description: "CGST + SGST or IGST — add/remove GST at 5%, 12%, 18%, 28%", href: "/finance/india-gst", icon: "🧾" },
+  { name: "GST Calculator India 🇮🇳", description: "CGST + SGST or IGST — add/remove GST at 5%, 18%, 40%", href: "/finance/india-gst", icon: "🧾" },
   { name: "SIP Calculator India 🇮🇳", description: "Mutual fund SIP returns with step-up, wealth gain and year-wise growth", href: "/finance/india-sip", icon: "📈" },
   { name: "HRA Calculator India 🇮🇳", description: "HRA exemption — minimum of 3 conditions, tax saving at your slab", href: "/finance/india-hra", icon: "🏠" },
   { name: "PPF Calculator India 🇮🇳", description: "Public Provident Fund — 7.1% p.a., EEE status, 80C tax benefit", href: "/finance/india-ppf", icon: "🏦" },
