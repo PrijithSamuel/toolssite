@@ -140,7 +140,7 @@ export default function SpinWheel() {
           <p style={{ fontSize: "14px", color: "#6B7280" }}>Add your options, spin, and let chance decide!</p>
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: "24px", alignItems: "start" }}>
+        <div className="grid grid-cols-1 md:grid-cols-[auto_1fr]" style={{ gap: "24px", alignItems: "start" }}>
           {/* Wheel */}
           <div style={{ textAlign: "center" }}>
             <canvas ref={canvasRef} width={SIZE} height={SIZE} style={{ borderRadius: "50%", boxShadow: "0 4px 24px rgba(79,70,229,0.15)", display: "block" }} />

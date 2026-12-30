@@ -58,7 +58,7 @@ export default function DateDifference() {
         </div>
 
         <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "24px", marginBottom: "16px" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", gap: "12px", alignItems: "end" }}>
+          <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr]" style={{ gap: "12px", alignItems: "end" }}>
             <div>
               <label style={{ fontSize: "12px", fontWeight: "500", color: "#374151", display: "block", marginBottom: "5px" }}>Start Date</label>
               <input type="date" value={d1} onChange={(e) => setD1(e.target.value)} style={inp} />

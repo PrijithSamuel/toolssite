@@ -6,10 +6,10 @@ export default function Footer() {
     <footer role="contentinfo" style={{ background: "#1E1B4B", padding: "40px 24px 20px", marginTop: "48px" }}>
       <div style={{ maxWidth: "1100px", margin: "0 auto" }}>
 
-        <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr", gap: "32px", marginBottom: "32px" }}>
+        <div className="grid grid-cols-2 md:grid-cols-[2fr_1fr_1fr_1fr]" style={{ gap: "32px", marginBottom: "32px" }}>
 
           {/* Brand */}
-          <div>
+          <div className="col-span-2 md:col-span-1">
             <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "12px" }}>
               <span style={{ fontSize: "20px" }}>🛠️</span>
               <span style={{ fontSize: "16px", fontWeight: "500", color: "white" }}>QuikToolkit</span>

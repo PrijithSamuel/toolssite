@@ -96,7 +96,7 @@ export default function SriLankaVehicle() {
         {cifLKR > 0 && (
           <>
             <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "12px", padding: "24px", marginBottom: "16px" }}>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 230px), 1fr))", gap: "20px" }}>
                 <div>
                   <div style={{ fontSize: "11px", color: "#EF4444", fontWeight: "600", marginBottom: "4px", textTransform: "uppercase" }}>Total Taxes</div>
                   <div style={{ fontSize: "34px", fontWeight: "700", color: "#EF4444" }}>Rs.{fmt(totalTax)}</div>

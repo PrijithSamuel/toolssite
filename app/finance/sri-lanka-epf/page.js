@@ -119,7 +119,7 @@ export default function SriLankaEPF() {
         {sal > 0 && yearsToRetire > 0 && (
           <>
             <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "12px", padding: "24px", marginBottom: "16px" }}>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px", marginBottom: "16px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 200px), 1fr))", gap: "20px", marginBottom: "16px" }}>
                 <div>
                   <div style={{ fontSize: "11px", color: "#6366F1", fontWeight: "600", marginBottom: "4px", textTransform: "uppercase" }}>Total EPF at Retirement</div>
                   <div style={{ fontSize: "30px", fontWeight: "700", color: "#4F46E5" }}>Rs.{fmt(epfBalance)}</div>
@@ -131,7 +131,7 @@ export default function SriLankaEPF() {
                   <div style={{ fontSize: "11px", color: "#9CA3AF" }}>{yearsToRetire} years at {etfRate || 0}% p.a.</div>
                 </div>
               </div>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "10px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 150px), 1fr))", gap: "10px" }}>
                 {[
                   { label: "Total Fund (EPF + ETF)", val: `Rs.${fmt(totalFund)}`, color: "#4F46E5" },
                   { label: "Interest earned", val: `Rs.${fmt(totalInterest)}`, color: "#10B981" },

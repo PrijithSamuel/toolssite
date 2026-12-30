@@ -65,7 +65,7 @@ export default function InvoiceGenerator() {
           </button>
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "24px" }}>
+        <div className="grid grid-cols-1 sm:grid-cols-[1fr_1fr]" style={{ gap: "24px" }}>
           {/* Form */}
           <div>
             <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "20px", marginBottom: "12px" }}>

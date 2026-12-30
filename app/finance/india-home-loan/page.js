@@ -111,7 +111,7 @@ export default function IndiaHomeLoan() {
         {emi > 0 && (
           <>
             <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "12px", padding: "24px", marginBottom: "16px" }}>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "16px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 170px), 1fr))", gap: "16px" }}>
                 {[
                   { label: "Monthly EMI", val: `₹${fmt(emi)}`, color: "#4F46E5" },
                   { label: "Total Interest", val: `₹${fmt(totalInterest)}`, color: "#EF4444" },

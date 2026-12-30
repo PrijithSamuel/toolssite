@@ -41,7 +41,7 @@ export default function EuroConverter() {
 
         <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "20px", marginBottom: "16px" }}>
           <div style={{ display: "flex", gap: "10px" }}>
-            <input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="100" style={{ flex: 1, border: "0.5px solid #C7D2FE", borderRadius: "8px", padding: "12px 14px", outline: "none", background: "white", fontSize: "20px", boxSizing: "border-box" }} />
+            <input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="100" style={{ flex: 1, minWidth: 0, border: "0.5px solid #C7D2FE", borderRadius: "8px", padding: "12px 14px", outline: "none", background: "white", fontSize: "20px", boxSizing: "border-box" }} />
             <select value={fromCurrency} onChange={(e) => setFromCurrency(e.target.value)} style={{ border: "0.5px solid #C7D2FE", borderRadius: "8px", padding: "10px 12px", outline: "none", background: "white", fontSize: "14px", cursor: "pointer" }}>
               {CURRENCIES.map((c) => (
                 <option key={c.code} value={c.code}>{c.flag} {c.code}</option>

@@ -66,7 +66,7 @@ export default function IndiaPPF() {
             <div>
               <label style={{ fontSize: "12px", fontWeight: "600", color: "#374151", display: "block", marginBottom: "5px" }}>Period (years) — min 15</label>
               <input type="number" value={period} onChange={(e) => setPeriod(e.target.value)} min={15} max={50} style={{ width: "100%", border: "0.5px solid #C7D2FE", borderRadius: "8px", padding: "11px 12px", outline: "none", background: "white", fontSize: "18px", fontWeight: "600", boxSizing: "border-box" }} />
-              <div style={{ display: "flex", gap: "4px", marginTop: "5px" }}>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "4px", marginTop: "5px" }}>
                 {[15, 20, 25, 30].map((y) => <button key={y} onClick={() => setPeriod(String(y))} style={{ padding: "3px 8px", borderRadius: "5px", border: "0.5px solid #C7D2FE", background: period === String(y) ? "#4F46E5" : "white", color: period === String(y) ? "white" : "#374151", fontSize: "11px", cursor: "pointer" }}>{y}yr{y > 15 ? `(+${(Math.ceil((y - 15) / 5))}×ext)` : ""}</button>)}
               </div>
             </div>
@@ -82,7 +82,7 @@ export default function IndiaPPF() {
         {invest > 0 && (
           <>
             <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "12px", padding: "24px", marginBottom: "16px" }}>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "16px", marginBottom: "14px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 170px), 1fr))", gap: "16px", marginBottom: "14px" }}>
                 <div style={{ textAlign: "center" }}>
                   <div style={{ fontSize: "11px", color: "#6366F1", fontWeight: "600", marginBottom: "4px", textTransform: "uppercase" }}>Maturity Amount</div>
                   <div style={{ fontSize: "30px", fontWeight: "700", color: "#4F46E5" }}>₹{fmt(maturity)}</div>

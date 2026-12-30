@@ -162,7 +162,7 @@ export default function SingaporeHDBLoan() {
             </div>
 
             <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "12px", padding: "24px", marginBottom: "16px" }}>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "16px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 170px), 1fr))", gap: "16px" }}>
                 {[
                   { label: "Monthly Installment", val: `S$${fmt(emi)}`, color: "#4F46E5" },
                   { label: `Max Loan (${(ltv * 100).toFixed(0)}% LTV)`, val: `S$${fmt(maxLoan)}`, color: "#374151" },

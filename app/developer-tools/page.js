@@ -43,7 +43,7 @@ export default function DeveloperTools() {
           <p style={pStyle}>The JSON formatter validates JSON syntax and shows the exact line and character position of any error — critical when debugging API responses that arrive as compressed single-line strings. The regex tester provides live match highlighting as you type your pattern, with preset patterns for the most commonly needed expressions including email, URL, phone number, IP address, date, and hex colour code validation.</p>
           <p style={pLast}>The QR code generator, password generator, UUID generator, Base64 encoder, and URL encoder all generate output entirely within your browser using cryptographically secure random number generation where applicable. No inputs, generated values, or results are transmitted to any server or logged anywhere.</p>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "12px" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 360px), 1fr))", gap: "12px" }}>
           {tools.map((tool) => (
             <Link key={tool.href} href={tool.href} className="tool-card" style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "20px", textDecoration: "none", display: "flex", alignItems: "flex-start", gap: "14px" }}>
               <div style={{ width: "40px", height: "40px", borderRadius: "10px", background: "#EEF2FF", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "20px", flexShrink: 0 }}>

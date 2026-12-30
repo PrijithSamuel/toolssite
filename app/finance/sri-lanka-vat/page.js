@@ -68,7 +68,7 @@ export default function SriLankaVAT() {
                 style={{ width: "100%", border: "0.5px solid #C7D2FE", borderRadius: "8px", padding: "13px 12px 13px 48px", outline: "none", background: "white", fontSize: "26px", fontWeight: "700", boxSizing: "border-box" }}
               />
             </div>
-            <div style={{ display: "flex", gap: "6px", marginTop: "8px" }}>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginTop: "8px" }}>
               {QUICK.map((q) => (
                 <button key={q} onClick={() => setAmount(String(q))} style={{ padding: "5px 10px", borderRadius: "6px", border: "0.5px solid #C7D2FE", background: "white", color: "#374151", fontSize: "11px", cursor: "pointer" }}>
                   Rs.{fmtInt(q)}
@@ -89,7 +89,7 @@ export default function SriLankaVAT() {
         {val > 0 && (
           <>
             <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "12px", padding: "24px", marginBottom: "16px" }}>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1px 1fr 1px 1fr", gap: "0" }}>
+              <div className="grid gap-3 sm:gap-0 grid-cols-1 sm:grid-cols-[1fr_1px_1fr_1px_1fr]">
                 {[
                   { label: "Excl. VAT", value: `Rs.${fmt(net)}`, color: "#374151", sub: "Before VAT" },
                   null,

@@ -67,7 +67,7 @@ export default function GPACalculator() {
         </div>
 
         <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "24px", marginBottom: "16px" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 100px 90px 40px", gap: "8px", marginBottom: "8px" }}>
+          <div className="grid grid-cols-[minmax(0,1fr)_78px_60px_32px] sm:grid-cols-[1fr_100px_90px_40px]" style={{ gap: "8px", marginBottom: "8px" }}>
             <div style={{ fontSize: "12px", fontWeight: "500", color: "#6B7280" }}>Course Name</div>
             <div style={{ fontSize: "12px", fontWeight: "500", color: "#6B7280" }}>Grade</div>
             <div style={{ fontSize: "12px", fontWeight: "500", color: "#6B7280" }}>Credits</div>
@@ -75,7 +75,7 @@ export default function GPACalculator() {
           </div>
 
           {courses.map((course) => (
-            <div key={course.id} style={{ display: "grid", gridTemplateColumns: "1fr 100px 90px 40px", gap: "8px", marginBottom: "8px", alignItems: "center" }}>
+            <div key={course.id} className="grid grid-cols-[minmax(0,1fr)_78px_60px_32px] sm:grid-cols-[1fr_100px_90px_40px]" style={{ gap: "8px", marginBottom: "8px", alignItems: "center" }}>
               <input
                 type="text"
                 value={course.name}

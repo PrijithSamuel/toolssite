@@ -43,7 +43,7 @@ export default function WordCounter() {
           Word count matters across many contexts — academic essays typically require 1,500 to 5,000 words, Twitter posts are limited to 280 characters, LinkedIn posts perform best at 150 to 300 words, and Google Ads headlines must stay within 30 characters. This counter tracks six metrics simultaneously: word count, character count (including spaces), character count excluding spaces, sentence count, paragraph count, and estimated reading time based on an average reading speed of 200 words per minute. The counter updates in real time as you type or paste text — no button to click, no page reload required.
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: "10px", marginBottom: "20px" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 100px), 1fr))", gap: "10px", marginBottom: "20px" }}>
           {[
             { label: "Words", value: words },
             { label: "Characters", value: characters },

@@ -94,7 +94,7 @@ export default function IndiaSIP() {
         {res && (
           <>
             <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "12px", padding: "24px", marginBottom: "16px" }}>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "16px", marginBottom: "20px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 170px), 1fr))", gap: "16px", marginBottom: "20px" }}>
                 {[
                   { label: "Maturity Value", val: `₹${fmt(res.maturity)}`, color: "#4F46E5" },
                   { label: "Total Invested", val: `₹${fmt(res.totalInvested)}`, color: "#374151" },

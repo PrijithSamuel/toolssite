@@ -86,7 +86,7 @@ export default function AboutPage() {
         {/* How It Works */}
         <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "14px", padding: "28px", marginBottom: "20px" }}>
           <h2 style={{ fontSize: "18px", fontWeight: "600", color: "#1E1B4B", marginBottom: "20px" }}>How It Works</h2>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "16px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 170px), 1fr))", gap: "16px" }}>
             {[
               { step: "1", icon: "🔗", title: "Visit a Tool", desc: "Pick any tool from the homepage or category pages. No account, no download, no waiting." },
               { step: "2", icon: "⚡", title: "Use It Instantly", desc: "Everything runs directly in your browser. Paste text, upload a file, or enter numbers — results appear immediately." },
@@ -116,7 +116,7 @@ export default function AboutPage() {
         </div>
 
         {/* Stats */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "12px", marginBottom: "28px" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 130px), 1fr))", gap: "12px", marginBottom: "28px" }}>
           {stats.map(({ num, label }) => (
             <div key={label} style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "20px 12px", textAlign: "center" }}>
               <div style={{ fontSize: "26px", fontWeight: "700", color: "#4F46E5", marginBottom: "4px" }}>{num}</div>
@@ -128,7 +128,7 @@ export default function AboutPage() {
         {/* Categories */}
         <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "14px", padding: "28px", marginBottom: "20px" }}>
           <h2 style={{ fontSize: "18px", fontWeight: "600", color: "#1E1B4B", marginBottom: "16px" }}>Tool Categories</h2>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "8px" }}>
+          <div className="grid grid-cols-2 sm:grid-cols-[repeat(3,1fr)]" style={{ gap: "8px" }}>
             {categories.map(({ name, icon, slug }) => (
               <Link
                 key={slug}

@@ -70,7 +70,7 @@ export default function SriLankaFD() {
             </div>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px", marginBottom: "16px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 200px), 1fr))", gap: "14px", marginBottom: "16px" }}>
             <div>
               <label style={{ fontSize: "12px", fontWeight: "600", color: "#374151", display: "block", marginBottom: "5px" }}>Interest Rate (% p.a.) — enter your bank&apos;s rate</label>
               <div style={{ position: "relative" }}>
@@ -81,7 +81,7 @@ export default function SriLankaFD() {
             <div>
               <label style={{ fontSize: "12px", fontWeight: "600", color: "#374151", display: "block", marginBottom: "5px" }}>Period</label>
               <div style={{ display: "flex", gap: "6px" }}>
-                <input type="number" value={periodVal} onChange={(e) => setPeriodVal(e.target.value)} style={{ flex: 1, border: "0.5px solid #C7D2FE", borderRadius: "8px", padding: "10px 12px", outline: "none", background: "white", fontSize: "16px", boxSizing: "border-box" }} />
+                <input type="number" value={periodVal} onChange={(e) => setPeriodVal(e.target.value)} style={{ flex: 1, minWidth: 0, border: "0.5px solid #C7D2FE", borderRadius: "8px", padding: "10px 12px", outline: "none", background: "white", fontSize: "16px", boxSizing: "border-box" }} />
                 <select value={periodUnit} onChange={(e) => setPeriodUnit(e.target.value)} style={{ border: "0.5px solid #C7D2FE", borderRadius: "8px", padding: "10px 8px", outline: "none", background: "white", fontSize: "13px", cursor: "pointer" }}>
                   <option value="months">Months</option>
                   <option value="years">Years</option>
@@ -105,7 +105,7 @@ export default function SriLankaFD() {
         {P > 0 && r > 0 && months > 0 && (
           <>
             <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "12px", padding: "24px", marginBottom: "16px" }}>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "16px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 170px), 1fr))", gap: "16px" }}>
                 <div style={{ textAlign: "center" }}>
                   <div style={{ fontSize: "11px", color: "#6366F1", fontWeight: "600", marginBottom: "4px", textTransform: "uppercase" }}>Gross Interest</div>
                   <div style={{ fontSize: "28px", fontWeight: "700", color: "#374151" }}>Rs.{fmt(grossInterest)}</div>

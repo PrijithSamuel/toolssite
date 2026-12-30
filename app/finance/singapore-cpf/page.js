@@ -81,7 +81,7 @@ export default function SingaporeCPF() {
         {salaryVal > 0 && (
           <>
             <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "12px", padding: "24px", marginBottom: "16px" }}>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "16px", marginBottom: "16px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 170px), 1fr))", gap: "16px", marginBottom: "16px" }}>
                 <div style={{ textAlign: "center" }}>
                   <div style={{ fontSize: "11px", color: "#6366F1", fontWeight: "600", marginBottom: "4px", textTransform: "uppercase" }}>Take-Home Pay</div>
                   <div style={{ fontSize: "34px", fontWeight: "700", color: "#4F46E5" }}>S${fmt(takeHome)}</div>
@@ -100,7 +100,7 @@ export default function SingaporeCPF() {
               {/* CPF Account allocation */}
               <div style={{ background: "white", borderRadius: "10px", padding: "14px 18px" }}>
                 <div style={{ fontSize: "12px", fontWeight: "600", color: "#374151", marginBottom: "10px" }}>Monthly CPF Allocation (Total: S${fmt(totalCPF)})</div>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "10px" }}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 120px), 1fr))", gap: "10px" }}>
                   {[
                     { label: "Ordinary Account (OA)", val: oaContrib, pct: alloc.oa, color: "#4F46E5", note: "For housing, education" },
                     { label: hasSA ? "Special Account (SA)" : "Retirement Account (RA)", val: saContrib, pct: alloc.sa, color: "#10B981", note: "For retirement at 4% p.a." },

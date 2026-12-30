@@ -62,7 +62,7 @@ export default function SriLankaSalary() {
         {gross > 0 && (
           <>
             <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "12px", padding: "24px", marginBottom: "16px" }}>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "16px", marginBottom: "14px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 170px), 1fr))", gap: "16px", marginBottom: "14px" }}>
                 <div style={{ textAlign: "center" }}>
                   <div style={{ fontSize: "11px", color: "#6366F1", fontWeight: "600", marginBottom: "4px", textTransform: "uppercase" }}>Net Take-Home</div>
                   <div style={{ fontSize: "30px", fontWeight: "700", color: "#4F46E5" }}>Rs.{fmt(netSalary)}</div>
@@ -121,7 +121,7 @@ export default function SriLankaSalary() {
             {/* Annual summary */}
             <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "16px 20px", marginBottom: "16px" }}>
               <div style={{ fontSize: "13px", fontWeight: "600", color: "#374151", marginBottom: "10px" }}>Annual Summary</div>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "8px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 120px), 1fr))", gap: "8px" }}>
                 {[
                   { label: "Gross / year", val: `Rs.${fmt(gross * 12)}` },
                   { label: "EPF savings", val: `Rs.${fmt((empEPF + empEPFEmployer) * 12)}` },

@@ -77,11 +77,11 @@ export default function IndiaFD() {
             </div>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px", marginBottom: "14px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 200px), 1fr))", gap: "14px", marginBottom: "14px" }}>
             <div>
               <label style={{ fontSize: "12px", fontWeight: "600", color: "#374151", display: "block", marginBottom: "5px" }}>Tenure</label>
               <div style={{ display: "flex", gap: "6px" }}>
-                <input type="number" value={tenure} onChange={(e) => setTenure(e.target.value)} style={{ flex: 1, border: "0.5px solid #C7D2FE", borderRadius: "8px", padding: "10px 12px", outline: "none", background: "white", fontSize: "15px", boxSizing: "border-box" }} />
+                <input type="number" value={tenure} onChange={(e) => setTenure(e.target.value)} style={{ flex: 1, minWidth: 0, border: "0.5px solid #C7D2FE", borderRadius: "8px", padding: "10px 12px", outline: "none", background: "white", fontSize: "15px", boxSizing: "border-box" }} />
                 <select value={tenureUnit} onChange={(e) => setTenureUnit(e.target.value)} style={{ border: "0.5px solid #C7D2FE", borderRadius: "8px", padding: "10px 8px", outline: "none", background: "white", fontSize: "13px", cursor: "pointer" }}>
                   <option value="months">Months</option>
                   <option value="years">Years</option>
@@ -120,7 +120,7 @@ export default function IndiaFD() {
         {maturity > 0 && (
           <>
             <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "12px", padding: "24px", marginBottom: "16px" }}>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "16px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 170px), 1fr))", gap: "16px" }}>
                 {[
                   { label: "Maturity Value (gross)", val: `₹${fmt(maturity)}`, color: "#374151" },
                   { label: tdsApplies ? `TDS (${tdsRate * 100}%)` : "TDS — Not applicable", val: tdsApplies ? `₹${fmt(tdsAmount)}` : "₹0", color: tdsApplies ? "#EF4444" : "#10B981" },

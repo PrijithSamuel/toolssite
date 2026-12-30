@@ -85,7 +85,7 @@ export default function Finance() {
           <p style={pStyle}>The country-specific tools cover the tax systems of nine countries: India, Germany, Ireland, the Netherlands, Canada, Singapore, the United States, Sri Lanka, and Ukraine. Each country&apos;s tax system has unique characteristics that make generic calculators inadequate — India&apos;s dual Old and New regime system, Germany&apos;s six Steuerklassen with church tax by state, Ireland&apos;s three-layer PAYE plus USC plus PRSI system, and the Netherlands Box 1 Box 2 Box 3 system with the unique 30% ruling for expats.</p>
           <p style={pLast}>Many of the tax tools show the source of their rates and the date they were last updated. Tax rates change, so check that date and the notes on each tool before you rely on a result. These are reference calculators for financial planning — always confirm important financial decisions with a qualified accountant or financial advisor.</p>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "12px" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 360px), 1fr))", gap: "12px" }}>
           {tools.map((tool) => (
             <Link key={tool.href} href={tool.href} style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "20px", textDecoration: "none", display: "flex", alignItems: "flex-start", gap: "14px" }}>
               <div style={{ width: "40px", height: "40px", borderRadius: "10px", background: "#EEF2FF", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "20px", flexShrink: 0 }}>
