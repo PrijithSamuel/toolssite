@@ -1,9 +1,8 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import Script from "next/script";
-import { Analytics } from "@vercel/analytics/react";
 import BackToTop from "./components/BackToTop";
 import CookieBanner from "./components/CookieBanner";
+import ConsentScripts from "./components/ConsentScripts";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -66,13 +65,7 @@ export default function RootLayout({ children }) {
       </head>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         <a href="#main-content" className="skip-link">Skip to main content</a>
-        <Analytics />
-        <Script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1175862395898705"
-          crossOrigin="anonymous"
-          strategy="afterInteractive"
-        />
+        <ConsentScripts />
         {children}
         <BackToTop />
         <CookieBanner />

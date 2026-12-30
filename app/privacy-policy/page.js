@@ -1,4 +1,5 @@
 import Link from "next/link";
+import CookieSettings from "../components/CookieSettings";
 
 export const metadata = {
   title: "Privacy Policy",
@@ -16,7 +17,7 @@ export default function PrivacyPolicy() {
 
       <div className="max-w-3xl mx-auto px-6 py-10">
         <h1 className="text-3xl font-bold text-gray-900 mb-2">Privacy Policy</h1>
-        <p className="text-gray-400 text-sm mb-8">Last updated: June 2026</p>
+        <p className="text-gray-400 text-sm mb-8">Last updated: December 2026</p>
 
         <div className="prose text-gray-600 space-y-6">
 
@@ -33,12 +34,13 @@ export default function PrivacyPolicy() {
           <section>
             <h2 className="text-lg font-semibold text-gray-900 mb-2">3. Data We Collect</h2>
             <p>QuikToolkit is designed to work entirely in your browser. We do not collect, store or transmit any files or data you process using our tools. All processing happens locally on your device.</p>
-            <p className="mt-2">We collect limited anonymous usage data through Vercel Analytics (anonymised — no personal identifiers stored) including pages visited, browser type, country of origin, and referring website. If you use our contact form, we receive your name, email address, and message content.</p>
+            <p className="mt-2">If you click Accept on the cookie banner, we collect limited anonymous usage data through Vercel Analytics (anonymised — no personal identifiers stored) including pages visited, browser type, country of origin, and referring website. If you use our contact form, we receive your name, email address, and message content.</p>
           </section>
 
           <section>
             <h2 className="text-lg font-semibold text-gray-900 mb-2">4. Cookies</h2>
-            <p>We use cookies for advertising purposes. Google AdSense uses advertising cookies to serve ads based on your prior visits to this website or other websites. A GDPR consent banner is required for users in the European Economic Area before personalised advertising cookies are set.</p>
+            <p>We use cookies for advertising purposes, but only if you click Accept on the cookie banner. If you click Decline, or make no choice, Google AdSense and Vercel Analytics are not loaded. Your choice is saved in your browser. Google AdSense uses advertising cookies to serve ads based on your prior visits to this website or other websites.</p>
+            <p className="mt-2">You can change your choice at any time: <CookieSettings className="text-blue-500 hover:underline" /></p>
             <p className="mt-2">You can opt out of personalised advertising by visiting <a href="https://www.google.com/settings/ads" className="text-blue-500 hover:underline">Google Ads Settings</a>.</p>
           </section>
 

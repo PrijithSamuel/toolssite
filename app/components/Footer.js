@@ -1,4 +1,5 @@
 import Link from "next/link";
+import CookieSettings from "./CookieSettings";
 
 export default function Footer() {
   return (
@@ -45,6 +46,7 @@ export default function Footer() {
             {[["About Us", "/about"], ["Contact", "/contact"], ["Privacy Policy", "/privacy-policy"], ["Terms of Service", "/terms"], ["Sitemap", "/sitemap.xml"]].map(([label, href]) => (
               <Link key={href} href={href} aria-label={label} style={{ display: "block", fontSize: "13px", color: "rgba(255,255,255,0.75)", textDecoration: "none", marginBottom: "6px" }}>{label}</Link>
             ))}
+            <CookieSettings style={{ fontSize: "13px", color: "rgba(255,255,255,0.75)" }} />
           </div>
         </div>
 
