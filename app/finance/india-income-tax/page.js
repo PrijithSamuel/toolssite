@@ -4,38 +4,21 @@ import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import FAQ from "../../components/FAQ";
 import LastUpdated from "../../components/LastUpdated";
+import { NEW_BANDS, NEW_SURCHARGE, OLD_SURCHARGE, oldBands, bandTax, taxWithSurcharge } from "../../lib/indiaTax";
 
 function fmt(n) { return Math.round(Math.abs(n)).toLocaleString("en-IN"); }
 function fmtDec(n, d = 1) { return Math.abs(n).toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d }); }
 
-const NEW_BANDS = [
-  { from: 0, to: 400000, rate: 0 },
-  { from: 400000, to: 800000, rate: 0.05 },
-  { from: 800000, to: 1200000, rate: 0.10 },
-  { from: 1200000, to: 1600000, rate: 0.15 },
-  { from: 1600000, to: 2000000, rate: 0.20 },
-  { from: 2000000, to: 2400000, rate: 0.25 },
-  { from: 2400000, to: Infinity, rate: 0.30 },
-];
-
-function calcBandTax(income, bands) {
-  let tax = 0;
-  for (const b of bands) {
-    if (income <= b.from) break;
-    tax += (Math.min(income, b.to) - b.from) * b.rate;
-  }
-  return Math.max(0, tax);
-}
-
 function calcNewRegime(grossIncome) {
   const stdDed = 75000;
   const taxable = Math.max(0, grossIncome - stdDed);
-  let tax = calcBandTax(taxable, NEW_BANDS);
+  let tax = bandTax(taxable, NEW_BANDS);
+  const surcharge = taxWithSurcharge(taxable, NEW_BANDS, NEW_SURCHARGE) - tax;
   // Taxable income up to ₹12 lakh: full rebate. Just above it, marginal relief caps tax at the excess over ₹12 lakh.
   const rebate = taxable <= 1200000 ? Math.min(tax, 60000) : Math.max(0, tax - (taxable - 1200000));
   tax = Math.max(0, tax - rebate);
-  const cess = tax * 0.04;
-  return { taxable, tax, rebate, cess, total: tax + cess };
+  const cess = (tax + surcharge) * 0.04;
+  return { taxable, tax, rebate, surcharge, cess, total: tax + surcharge + cess };
 }
 
 function calcOldRegime(grossIncome, ageGroup, ded80C, ded80D, hra, homeLoan) {
@@ -43,24 +26,20 @@ function calcOldRegime(grossIncome, ageGroup, ded80C, ded80D, hra, homeLoan) {
   const exemptLimit = ageGroup === "60-80" ? 300000 : ageGroup === "80+" ? 500000 : 250000;
   const totalDed = stdDed + Math.min(ded80C, 150000) + Math.min(ded80D, ageGroup === "below60" ? 25000 : 50000) + hra + Math.min(homeLoan, 200000);
   const taxable = Math.max(0, grossIncome - totalDed);
-  const taxableAboveExempt = Math.max(0, taxable - exemptLimit);
-  const OLD_BANDS = [
-    { from: 0, to: exemptLimit, rate: 0 },
-    { from: exemptLimit, to: 500000, rate: 0.05 },
-    { from: 500000, to: 1000000, rate: 0.20 },
-    { from: 1000000, to: Infinity, rate: 0.30 },
-  ];
-  let tax = calcBandTax(taxable, OLD_BANDS);
+  const bands = oldBands(exemptLimit);
+  let tax = bandTax(taxable, bands);
+  const surcharge = taxWithSurcharge(taxable, bands, OLD_SURCHARGE) - tax;
   const rebate = taxable <= 500000 ? Math.min(tax, 12500) : 0;
   tax = Math.max(0, tax - rebate);
-  const cess = tax * 0.04;
-  return { taxable, tax, rebate, cess, total: tax + cess, totalDed };
+  const cess = (tax + surcharge) * 0.04;
+  return { taxable, tax, rebate, surcharge, cess, total: tax + surcharge + cess, totalDed };
 }
 
 const INDIA_TAX_FAQS = [
   { q: "Which tax regime is better for salaried employees in India?", a: "It depends on your income and deductions. For salaries up to ₹12.75 lakh the New Regime already brings tax to zero. At around ₹25 lakh, the Old Regime only wins if your deductions (80C, HRA, home loan interest and others) come to more than about ₹8 lakh on top of the standard deduction. Use this calculator to compare both regimes with your actual numbers." },
   { q: "Is income up to ₹12 lakh really tax free in India in FY 2026-27?", a: "Under the New Regime, salary up to ₹12,75,000 is effectively tax-free after applying the ₹75,000 standard deduction and the ₹60,000 Section 87A rebate. Just above that, marginal relief applies: your tax before cess cannot be more than the amount by which your taxable income exceeds ₹12,00,000." },
   { q: "What is the Health and Education Cess?", a: "A 4% Health and Education Cess is applied on top of your calculated income tax. It applies under both the Old and New Regime and is mandatory. It funds health and education schemes under the government budget." },
+  { q: "What is the surcharge on high incomes?", a: "It is an extra charge on your income tax when taxable income is above ₹50 lakh. It adds 10% to your tax if your taxable income is above ₹50 lakh, 15% if it is above ₹1 crore and 25% if it is above ₹2 crore. Under the Old Regime it is 37% above ₹5 crore, while the New Regime stays at 25%. Marginal relief limits the increase just above each level." },
   { q: "Can I switch between Old and New tax regimes every year?", a: "Salaried employees can switch between Old and New regimes every financial year when filing their ITR. However business owners and those with professional income can switch only once." },
   { q: "What is Section 87A rebate?", a: "Section 87A provides a tax rebate of up to ₹12,500 (Old Regime) or ₹60,000 (New Regime for FY 2026-27). Under the New Regime, if your taxable income is up to ₹12,00,000 — a salary of up to ₹12,75,000 — the entire tax is waived." },
 ];
@@ -85,7 +64,7 @@ export default function IndiaIncomeTax() {
       <div style={{ maxWidth: "760px", margin: "0 auto", padding: "32px 24px" }}>
         <div style={{ marginBottom: "20px" }}>
           <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>Income Tax Calculator India FY 2026-27</h1>
-          <p style={{ fontSize: "14px", color: "#6B7280" }}>Compare Old vs New Regime — includes 87A rebate, cess, and all major deductions.</p>
+          <p style={{ fontSize: "14px", color: "#6B7280" }}>Compare Old vs New Regime — includes 87A rebate, surcharge, cess, and the main deductions.</p>
         </div>
 
         <LastUpdated date="December 2026" source="Income Tax India" sourceUrl="https://incometax.gov.in" />
@@ -170,6 +149,7 @@ export default function IndiaIncomeTax() {
                     { label: "Taxable income", val: r.taxable },
                     { label: "Tax (before rebate)", val: r.tax + r.rebate },
                     { label: "87A rebate / marginal relief", val: -r.rebate },
+                    ...(r.surcharge > 0 ? [{ label: "Surcharge (after marginal relief)", val: r.surcharge }] : []),
                     { label: "Health & Ed Cess (4%)", val: r.cess },
                   ].map((row) => (
                     <div key={row.label} style={{ display: "flex", justifyContent: "space-between", padding: "5px 0", borderBottom: "0.5px solid #F3F4F6", fontSize: "12px" }}>
@@ -191,7 +171,7 @@ export default function IndiaIncomeTax() {
             </div>
 
             <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "10px", padding: "12px 16px", fontSize: "11px", color: "#6B7280" }}>
-              ⚠️ Based on FY 2026-27 slab rates. New regime standard deduction is ₹75,000. Old regime standard deduction is ₹50,000. Surcharge on income above ₹50 lakh is not included. Consult a CA for exact tax liability.
+              ⚠️ Based on FY 2026-27 slab rates. New regime standard deduction is ₹75,000. Old regime standard deduction is ₹50,000. The surcharge on taxable income above ₹50 lakh is included, with marginal relief. Capital gains and dividends have their own rules and are not covered. Consult a CA for exact tax liability.
             </div>
           </>
         )}

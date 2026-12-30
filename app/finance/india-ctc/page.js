@@ -3,49 +3,16 @@ import { useState } from "react";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import FAQ from "../../components/FAQ";
+import { NEW_BANDS, NEW_SURCHARGE, EPF_WAGE_CEILING, taxWithSurcharge } from "../../lib/indiaTax";
 
 function fmt(n) { return Math.round(n).toLocaleString("en-IN"); }
 function fmtDec(n, d = 1) { return n.toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d }); }
 
-const NEW_BANDS = [
-  { from: 0, to: 400000, rate: 0 },
-  { from: 400000, to: 800000, rate: 0.05 },
-  { from: 800000, to: 1200000, rate: 0.10 },
-  { from: 1200000, to: 1600000, rate: 0.15 },
-  { from: 1600000, to: 2000000, rate: 0.20 },
-  { from: 2000000, to: 2400000, rate: 0.25 },
-  { from: 2400000, to: Infinity, rate: 0.30 },
-];
-
 const GRATUITY_RATE = 0.0481; // 15/26 of a month's wages for each year
-
-// Surcharge on the tax, new regime, highest threshold first (Finance Bill 2026 memorandum)
-const SURCHARGE = [
-  { above: 20000000, rate: 0.25 },
-  { above: 10000000, rate: 0.15 },
-  { above: 5000000, rate: 0.10 },
-];
-
-function slabTax(taxable) {
-  let tax = 0;
-  for (const b of NEW_BANDS) {
-    if (taxable <= b.from) break;
-    tax += (Math.min(taxable, b.to) - b.from) * b.rate;
-  }
-  return tax;
-}
-
-// Marginal relief: just above a threshold, tax plus surcharge can't rise by more than the income above it.
-function taxWithSurcharge(taxable) {
-  const tax = slabTax(taxable);
-  const step = SURCHARGE.find((x) => taxable > x.above);
-  if (!step) return tax;
-  return Math.min(tax * (1 + step.rate), taxWithSurcharge(step.above) + taxable - step.above);
-}
 
 function calcNewTax(grossIncome) {
   const taxable = Math.max(0, grossIncome - 75000);
-  let tax = taxWithSurcharge(taxable);
+  let tax = taxWithSurcharge(taxable, NEW_BANDS, NEW_SURCHARGE);
   // Taxable income up to ₹12 lakh: full rebate. Just above it, marginal relief caps tax at the excess over ₹12 lakh.
   const rebate = taxable <= 1200000 ? Math.min(tax, 60000) : Math.max(0, tax - (taxable - 1200000));
   tax = Math.max(0, tax - rebate);
@@ -107,7 +74,7 @@ export default function IndiaCTC() {
   const wagesAdjusted = annualWages > annualBasic;
 
   // EPF: 12% of wages, capped at ₹3000/month above the ₹25000 wage ceiling (from 17 September 2026)
-  const monthlyEPFEmployee = Math.min(monthlyWages, 25000) * 0.12;
+  const monthlyEPFEmployee = Math.min(monthlyWages, EPF_WAGE_CEILING) * 0.12;
   const monthlyEPFEmployer = monthlyEPFEmployee;
   const annualEPFEmployee = monthlyEPFEmployee * 12;
   const annualEPFEmployer = monthlyEPFEmployer * 12;
