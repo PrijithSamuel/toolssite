@@ -38,7 +38,7 @@ export default function IndiaGratuity() {
       <Header breadcrumbs={[{ label: "Finance", href: "/finance" }, { label: "Gratuity Calculator India" }]} />
       <div style={{ maxWidth: "680px", margin: "0 auto", padding: "32px 24px" }}>
         <div style={{ marginBottom: "20px" }}>
-          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>Gratuity Calculator India 2025</h1>
+          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>Gratuity Calculator India</h1>
           <p style={{ fontSize: "14px", color: "#6B7280" }}>Calculate gratuity under Payment of Gratuity Act — tax-exempt up to ₹20 Lakhs.</p>
         </div>
 
@@ -82,7 +82,7 @@ export default function IndiaGratuity() {
           <>
             {!eligible && (
               <div style={{ background: "#FEF2F2", border: "0.5px solid #FCA5A5", borderRadius: "10px", padding: "12px 16px", marginBottom: "14px", fontSize: "13px", color: "#B91C1C" }}>
-                ⚠️ Minimum 5 years of continuous service required for gratuity eligibility. {isCovered && yrsVal === 4 && monthsVal >= 6 ? "Exception: 4 yrs 6+ months qualifies if Act-covered." : `Current: ${yrsVal} years ${monthsVal} months.`}
+                ⚠️ Minimum 5 years of continuous service required for gratuity eligibility (1 year for fixed-term employees). {isCovered && yrsVal === 4 && monthsVal >= 6 ? "Exception: 4 yrs 6+ months qualifies if Act-covered." : `Current: ${yrsVal} years ${monthsVal} months.`}
               </div>
             )}
 
@@ -119,7 +119,7 @@ export default function IndiaGratuity() {
             </div>
 
             <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "10px", padding: "12px 16px", fontSize: "11px", color: "#6B7280" }}>
-              ⚠️ Gratuity Act covers organisations with 10+ employees. Tax exemption limit is ₹20 Lakhs for government employees under Section 10(10) as amended. Gratuity from private employers may be taxed differently in some cases.
+              ⚠️ Gratuity Act covers organisations with 10+ employees. The ₹20 lakh tax exemption limit applies to private-sector employees and is a lifetime total across all employers; government employees&apos; gratuity is fully exempt. Since 21 November 2025, fixed-term employees qualify after one year of service.
             </div>
           </>
         )}

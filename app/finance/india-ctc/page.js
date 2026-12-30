@@ -23,7 +23,8 @@ function calcNewTax(grossIncome) {
     if (taxable <= b.from) break;
     tax += (Math.min(taxable, b.to) - b.from) * b.rate;
   }
-  const rebate = taxable <= 1275000 ? Math.min(tax, 60000) : 0;
+  // Taxable income up to ₹12 lakh: full rebate. Just above it, marginal relief caps tax at the excess over ₹12 lakh.
+  const rebate = taxable <= 1200000 ? Math.min(tax, 60000) : Math.max(0, tax - (taxable - 1200000));
   tax = Math.max(0, tax - rebate);
   return Math.round(tax * 1.04);
 }
@@ -41,8 +42,8 @@ export default function IndiaCTC() {
   const monthlyBasic = annualBasic / 12;
   const annualHRA = annualBasic * hPct;
 
-  // EPF: 12% of basic capped at ₹1800/month if basic > ₹15000
-  const monthlyEPFEmployee = monthlyBasic > 15000 ? 1800 : monthlyBasic * 0.12;
+  // EPF: 12% of basic, capped at ₹3000/month above the ₹25000 wage ceiling (from 17 September 2026)
+  const monthlyEPFEmployee = monthlyBasic > 25000 ? 3000 : monthlyBasic * 0.12;
   const monthlyEPFEmployer = monthlyEPFEmployee;
   const annualEPFEmployee = monthlyEPFEmployee * 12;
   const annualEPFEmployer = monthlyEPFEmployer * 12;
@@ -59,7 +60,8 @@ export default function IndiaCTC() {
 
   // Deductions from in-hand
   const profTax = 200 * 12; // ₹200/month
-  const annualIncomeTax = calcNewTax(annualGross - annualEPFEmployee);
+  // Employee EPF is not deductible under the new regime
+  const annualIncomeTax = calcNewTax(annualGross);
   const totalAnnualDeductions = annualEPFEmployee + profTax + annualIncomeTax;
 
   const annualInHand = annualGross - totalAnnualDeductions;
@@ -72,7 +74,7 @@ export default function IndiaCTC() {
       <Header breadcrumbs={[{ label: "Finance", href: "/finance" }, { label: "CTC to In-Hand Calculator" }]} />
       <div style={{ maxWidth: "760px", margin: "0 auto", padding: "32px 24px" }}>
         <div style={{ marginBottom: "20px" }}>
-          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>CTC to In-Hand Salary Calculator India 2025</h1>
+          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>CTC to In-Hand Salary Calculator India</h1>
           <p style={{ fontSize: "14px", color: "#6B7280" }}>Convert your CTC offer to actual monthly take-home — EPF, Professional Tax and Income Tax (New Regime).</p>
         </div>
 
@@ -178,7 +180,7 @@ export default function IndiaCTC() {
             </div>
 
             <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "10px", padding: "12px 16px", fontSize: "11px", color: "#6B7280" }}>
-              ⚠️ Assumes New Tax Regime (FY 2025-26). EPF capped at ₹1,800/month if basic exceeds ₹15,000. Professional Tax varies by state (₹200/month used). Actual in-hand depends on employer structure, perks and exact tax declaration. Gratuity and EPF employer contributions are part of CTC but not received as monthly salary.
+              ⚠️ Assumes New Tax Regime (FY 2026-27). EPF capped at ₹3,000/month if basic exceeds ₹25,000, the wage ceiling since 17 September 2026; some employers contribute on full basic instead. Professional Tax varies by state (₹200/month used). Actual in-hand depends on employer structure, perks and exact tax declaration. Gratuity and EPF employer contributions are part of CTC but not received as monthly salary.
             </div>
           </>
         )}

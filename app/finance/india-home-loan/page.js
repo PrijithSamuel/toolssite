@@ -12,14 +12,6 @@ function calcEMI(P, annualRate, months) {
   return P * r * Math.pow(1 + r, months) / (Math.pow(1 + r, months) - 1);
 }
 
-const BANK_RATES = [
-  { name: "SBI Home Loan", rate: 8.5 },
-  { name: "HDFC Bank", rate: 8.75 },
-  { name: "ICICI Bank", rate: 8.75 },
-  { name: "Axis Bank", rate: 8.75 },
-  { name: "Kotak Mahindra", rate: 8.7 },
-];
-
 export default function IndiaHomeLoan() {
   const [loanAmount, setLoanAmount] = useState("5000000");
   const [rateInput, setRateInput] = useState("8.75");
@@ -70,7 +62,7 @@ export default function IndiaHomeLoan() {
       <Header breadcrumbs={[{ label: "Finance", href: "/finance" }, { label: "Home Loan EMI Calculator India" }]} />
       <div style={{ maxWidth: "760px", margin: "0 auto", padding: "32px 24px" }}>
         <div style={{ marginBottom: "20px" }}>
-          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>Home Loan EMI Calculator India 2025</h1>
+          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>Home Loan EMI Calculator India</h1>
           <p style={{ fontSize: "14px", color: "#6B7280" }}>Calculate home loan EMI, total interest, and prepayment savings with amortisation schedule.</p>
         </div>
 
@@ -156,18 +148,8 @@ export default function IndiaHomeLoan() {
               ))}
             </div>
 
-            <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", overflow: "hidden", marginBottom: "16px" }}>
-              <div style={{ padding: "12px 20px", borderBottom: "0.5px solid #E0E7FF", fontSize: "13px", fontWeight: "600", color: "#374151" }}>Current Home Loan Rates (2025)</div>
-              {BANK_RATES.map((b) => {
-                const bEmi = calcEMI(P, b.rate, months);
-                return (
-                  <div key={b.name} onClick={() => setRateInput(String(b.rate))} style={{ padding: "9px 20px", borderBottom: "0.5px solid #F3F4F6", display: "grid", gridTemplateColumns: "1fr 80px 120px", fontSize: "13px", cursor: "pointer", background: Math.abs(b.rate - parseFloat(rateInput)) < 0.01 ? "#F5F3FF" : "white" }}>
-                    <span style={{ color: "#374151" }}>{b.name}</span>
-                    <span style={{ color: "#4F46E5", fontWeight: "600" }}>{b.rate}%</span>
-                    <span style={{ textAlign: "right", color: "#374151" }}>EMI ₹{fmt(bEmi)}</span>
-                  </div>
-                );
-              })}
+            <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "10px", padding: "12px 16px", fontSize: "11px", color: "#6B7280" }}>
+              Home loan rates change often. Check your lender&apos;s website for its current rate and enter it above.
             </div>
           </>
         )}

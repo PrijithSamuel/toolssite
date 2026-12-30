@@ -38,7 +38,7 @@ export default function IndiaPPF() {
       <Header breadcrumbs={[{ label: "Finance", href: "/finance" }, { label: "PPF Calculator India" }]} />
       <div style={{ maxWidth: "720px", margin: "0 auto", padding: "32px 24px" }}>
         <div style={{ marginBottom: "20px" }}>
-          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>PPF Calculator India 2025</h1>
+          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>PPF Calculator India</h1>
           <p style={{ fontSize: "14px", color: "#6B7280" }}>Public Provident Fund — 7.1% p.a., EEE tax status, ₹500 to ₹1.5 Lakh annually.</p>
         </div>
 
@@ -124,7 +124,7 @@ export default function IndiaPPF() {
             </div>
 
             <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "10px", padding: "12px 16px", fontSize: "11px", color: "#6B7280" }}>
-              ⚠️ PPF rate of 7.1% is the current Q1 FY2025-26 rate set by Ministry of Finance. Rates are revised quarterly. PPF has a 15-year lock-in; partial withdrawals from Year 7. Extension in 5-year blocks is allowed after maturity.
+              ⚠️ PPF rate of 7.1% is the October–December 2026 rate set by the Ministry of Finance. Rates are revised quarterly. PPF has a 15-year lock-in; partial withdrawals from Year 7. Extension in 5-year blocks is allowed after maturity.
             </div>
           </>
         )}

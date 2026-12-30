@@ -6,6 +6,13 @@ import Footer from "../../components/Footer";
 function fmt(n) { return Math.round(n).toLocaleString("en-IN"); }
 
 const EPF_RATE = 0.0825;
+const EPS_WAGE_CEILING = 25000; // monthly, from 17 September 2026
+
+// Employer pays 12%: 8.33% of basic up to the ceiling goes to EPS, the rest to EPF
+function splitEmployer(monthlyBasic) {
+  const eps = Math.min(monthlyBasic, EPS_WAGE_CEILING) * 0.0833;
+  return { eps, epf: monthlyBasic * 0.12 - eps };
+}
 
 export default function IndiaEPF() {
   const [basic, setBasic] = useState("30000");
@@ -30,8 +37,7 @@ export default function IndiaEPF() {
   for (let y = 1; y <= yearsLeft; y++) {
     const annualBasic = currentBasic * 12;
     const empAnnual = annualBasic * 0.12;
-    const emprEPF = annualBasic * 0.0367;
-    const eps = annualBasic * 0.0833;
+    const emprEPF = splitEmployer(currentBasic).epf * 12;
     const interestEarned = balance * EPF_RATE;
     balance = balance + empAnnual + emprEPF + interestEarned;
     totalEmpContrib += empAnnual;
@@ -45,16 +51,16 @@ export default function IndiaEPF() {
 
   const totalCorpus = Math.round(balance);
   const empContrib = Math.round(basicVal * 0.12);
-  const emprContrib = Math.round(basicVal * 0.0367);
-  const epsContrib = Math.round(basicVal * 0.0833);
+  const emprContrib = Math.round(splitEmployer(basicVal).epf);
+  const epsContrib = Math.round(splitEmployer(basicVal).eps);
 
   return (
     <main className="min-h-screen" style={{ background: "#F5F3FF" }}>
       <Header breadcrumbs={[{ label: "Finance", href: "/finance" }, { label: "EPF Calculator India" }]} />
       <div style={{ maxWidth: "720px", margin: "0 auto", padding: "32px 24px" }}>
         <div style={{ marginBottom: "20px" }}>
-          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>EPF Calculator India 2025</h1>
-          <p style={{ fontSize: "14px", color: "#6B7280" }}>Employee Provident Fund — 8.25% interest, 12% employee + 12% employer (3.67% EPF + 8.33% EPS).</p>
+          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>EPF Calculator India</h1>
+          <p style={{ fontSize: "14px", color: "#6B7280" }}>Employee Provident Fund — 8.25% interest, 12% employee + 12% employer (split between EPF and EPS pension).</p>
         </div>
 
         <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "24px", marginBottom: "16px" }}>
@@ -93,8 +99,8 @@ export default function IndiaEPF() {
               <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "10px" }}>
                 {[
                   { label: "Employee EPF (12%)", val: empContrib, color: "#4F46E5" },
-                  { label: "Employer EPF (3.67%)", val: emprContrib, color: "#6366F1" },
-                  { label: "EPS Pension (8.33%)", val: epsContrib, color: "#8B5CF6" },
+                  { label: "Employer EPF (rest of 12%)", val: emprContrib, color: "#6366F1" },
+                  { label: "EPS Pension (8.33%, capped)", val: epsContrib, color: "#8B5CF6" },
                   { label: "Total Monthly", val: empContrib + emprContrib + epsContrib, color: "#374151" },
                 ].map((i) => (
                   <div key={i.label} style={{ background: "#F8F9FF", borderRadius: "8px", padding: "10px", textAlign: "center" }}>
@@ -142,7 +148,7 @@ export default function IndiaEPF() {
             )}
 
             <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "10px", padding: "12px 16px", fontSize: "11px", color: "#6B7280" }}>
-              ⚠️ EPF interest rate of 8.25% is for FY 2023-24 (declared by EPFO). Employer contribution of 8.33% goes to EPS (pension) and is not part of your EPF corpus. EPS provides a monthly pension; corpus shown is EPF only. EPFO figures may differ slightly.
+              ⚠️ EPF interest rate of 8.25% is the rate recommended by EPFO&apos;s board for FY 2025-26. Of the employer&apos;s 12%, 8.33% of basic up to the ₹25,000 wage ceiling goes to EPS (pension) and is not part of your EPF corpus; the rest goes to EPF. Assumes both sides contribute on full basic and the ceiling stays the same. EPS provides a monthly pension; corpus shown is EPF only. EPFO figures may differ slightly.
             </div>
           </>
         )}

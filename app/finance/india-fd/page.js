@@ -6,14 +6,6 @@ import Footer from "../../components/Footer";
 function fmt(n) { return Math.round(n).toLocaleString("en-IN"); }
 function fmtDec(n, d = 2) { return n.toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d }); }
 
-const BANKS = [
-  { name: "SBI", range: "6.5 – 7.1%", rate: 6.8 },
-  { name: "HDFC Bank", range: "6.6 – 7.4%", rate: 7.0 },
-  { name: "ICICI Bank", range: "6.7 – 7.25%", rate: 7.0 },
-  { name: "Axis Bank", range: "6.7 – 7.2%", rate: 6.95 },
-  { name: "Post Office (NSC)", range: "6.9 – 7.5%", rate: 7.1 },
-];
-
 function calcFD(P, annualRate, months, compFreq) {
   const r = annualRate / 100;
   const t = months / 12;
@@ -46,7 +38,7 @@ export default function IndiaFD() {
   const maturity = P > 0 && seniorRate > 0 && months > 0 ? calcFD(P, seniorRate, months, compFreq) : 0;
   const grossInterest = maturity - P;
   const annualInterest = months > 0 ? grossInterest / (months / 12) : 0;
-  const tdsThreshold = isSenior ? 50000 : 40000;
+  const tdsThreshold = isSenior ? 100000 : 50000;
   const tdsApplies = annualInterest > tdsThreshold;
   const tdsRate = tdsApplies ? (hasPAN ? 0.10 : 0.20) : 0;
   const tdsAmount = grossInterest * tdsRate;
@@ -58,12 +50,12 @@ export default function IndiaFD() {
       <Header breadcrumbs={[{ label: "Finance", href: "/finance" }, { label: "FD Calculator India" }]} />
       <div style={{ maxWidth: "720px", margin: "0 auto", padding: "32px 24px" }}>
         <div style={{ marginBottom: "20px" }}>
-          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>FD Calculator India 2025</h1>
-          <p style={{ fontSize: "14px", color: "#6B7280" }}>Fixed Deposit returns with TDS, compounding options and bank rate comparison.</p>
+          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>FD Calculator India</h1>
+          <p style={{ fontSize: "14px", color: "#6B7280" }}>Fixed Deposit returns with TDS and compounding options.</p>
         </div>
 
         <div style={introStyle}>
-          Fixed Deposits remain the most popular investment vehicle for conservative Indian investors, offering guaranteed returns with full principal protection. Unlike market-linked investments, the interest rate on a Fixed Deposit is locked at the time of opening — market rate changes after that point do not affect your return. Most Indian banks compound FD interest quarterly, meaning the effective annual yield is higher than the stated nominal rate. For a 7% FD compounded quarterly, the effective annual yield is 7.19%. Senior citizens receive an additional 0.25-0.50% interest rate over the standard rate at most banks. The calculator accounts for Tax Deducted at Source (TDS): banks deduct 10% TDS on interest above 40,000 per year (50,000 for senior citizens) if your PAN is registered, or 20% TDS without PAN.
+          Fixed Deposits remain the most popular investment vehicle for conservative Indian investors, offering guaranteed returns with full principal protection. Unlike market-linked investments, the interest rate on a Fixed Deposit is locked at the time of opening — market rate changes after that point do not affect your return. Most Indian banks compound FD interest quarterly, meaning the effective annual yield is higher than the stated nominal rate. For a 7% FD compounded quarterly, the effective annual yield is 7.19%. Senior citizens receive an additional 0.25-0.50% interest rate over the standard rate at most banks. The calculator accounts for Tax Deducted at Source (TDS): banks deduct 10% TDS on interest above ₹50,000 per year (₹1,00,000 for senior citizens) if your PAN is registered, or 20% TDS without PAN.
         </div>
 
         <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "24px", marginBottom: "16px" }}>
@@ -154,29 +146,8 @@ export default function IndiaFD() {
               {!tdsApplies && <div style={{ marginTop: "10px", fontSize: "12px", color: "#10B981", textAlign: "center" }}>✓ Annual interest ₹{fmt(annualInterest)} is below TDS threshold (₹{fmt(tdsThreshold)}) — no TDS deducted.</div>}
             </div>
 
-            <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", overflow: "hidden", marginBottom: "16px" }}>
-              <div style={{ padding: "12px 20px", borderBottom: "0.5px solid #E0E7FF", fontSize: "13px", fontWeight: "600", color: "#374151" }}>
-                Bank FD Rate Comparison — ₹{fmt(P)} for {tenure} {tenureUnit}
-              </div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 80px 110px 110px", padding: "8px 20px", fontSize: "11px", fontWeight: "600", color: "#6B7280", background: "#F8F9FF", borderBottom: "0.5px solid #E0E7FF" }}>
-                <span>Bank</span><span style={{ textAlign: "center" }}>Rate</span><span style={{ textAlign: "right" }}>Gross Interest</span><span style={{ textAlign: "right" }}>Net (after TDS)</span>
-              </div>
-              {BANKS.map((b) => {
-                const bRate = isSenior ? b.rate + 0.5 : b.rate;
-                const bMat = calcFD(P, bRate, months, compFreq);
-                const bGross = bMat - P;
-                const bTDS = bGross * tdsRate;
-                const isSelected = Math.abs(bRate - (isSenior ? seniorRate : parseFloat(rate) || 0)) < 0.3;
-                return (
-                  <div key={b.name} onClick={() => setRate(String(b.rate))} style={{ display: "grid", gridTemplateColumns: "1fr 80px 110px 110px", padding: "9px 20px", borderBottom: "0.5px solid #F3F4F6", fontSize: "12px", cursor: "pointer", background: isSelected ? "#F5F3FF" : "white" }}>
-                    <span style={{ color: isSelected ? "#4F46E5" : "#374151", fontWeight: isSelected ? "600" : "400" }}>{b.name}</span>
-                    <span style={{ textAlign: "center", color: "#374151" }}>{b.range}</span>
-                    <span style={{ textAlign: "right", color: "#6B7280" }}>₹{fmt(bGross)}</span>
-                    <span style={{ textAlign: "right", color: "#10B981", fontWeight: "500" }}>₹{fmt(bGross - bTDS)}</span>
-                  </div>
-                );
-              })}
-              <div style={{ padding: "8px 16px", fontSize: "11px", color: "#9CA3AF", background: "#F8F9FF" }}>Click any bank to use that rate. Rates are indicative — verify with bank before investing.</div>
+            <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "10px", padding: "12px 16px", fontSize: "11px", color: "#6B7280" }}>
+              Bank rates change often. Check your bank&apos;s website for its current FD rate and enter it above.
             </div>
           </>
         )}

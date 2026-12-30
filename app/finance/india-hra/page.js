@@ -33,7 +33,7 @@ export default function IndiaHRA() {
 
   const minLabel = [
     { val: limit1, label: "Actual HRA received" },
-    { val: limit2, label: `${isMetro ? "50%" : "40%"} of Basic (${isMetro ? "Metro" : "Non-Metro"})` },
+    { val: limit2, label: `${isMetro ? "50%" : "40%"} of Basic (${isMetro ? "8 listed cities" : "Other cities"})` },
     { val: limit3, label: "Rent paid − 10% of Basic" },
   ].find((l) => Math.abs(l.val - exemption) < 1);
 
@@ -42,12 +42,12 @@ export default function IndiaHRA() {
       <Header breadcrumbs={[{ label: "Finance", href: "/finance" }, { label: "HRA Calculator India" }]} />
       <div style={{ maxWidth: "700px", margin: "0 auto", padding: "32px 24px" }}>
         <div style={{ marginBottom: "20px" }}>
-          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>HRA Calculator India 2025</h1>
+          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>HRA Calculator India</h1>
           <p style={{ fontSize: "14px", color: "#6B7280" }}>Calculate your HRA exemption — the minimum of 3 conditions under Section 10(13A).</p>
         </div>
 
         <div style={introStyle}>
-          House Rent Allowance (HRA) is a component of salary provided by employers to employees living in rented accommodation. Under the Indian Income Tax Act, a portion of HRA received from an employer is exempt from income tax — but the exempt amount is not simply the full HRA. It is the minimum of three separately calculated values: the actual HRA received, a percentage of basic salary (50% for metro cities, 40% for non-metro), and actual rent paid minus 10% of basic salary. This three-way minimum calculation means many salaried employees claim less HRA exemption than they are entitled to, or incorrectly calculate their taxable HRA. This calculator automates all three calculations simultaneously and shows which of the three limits applies in your specific situation, along with the resulting annual tax saving at each applicable tax slab rate.
+          House Rent Allowance (HRA) is a component of salary provided by employers to employees living in rented accommodation. Under the Indian Income Tax Act, a portion of HRA received from an employer is exempt from income tax — but the exempt amount is not simply the full HRA. It is the minimum of three separately calculated values: the actual HRA received, a percentage of basic salary (50% in eight listed cities, 40% elsewhere), and actual rent paid minus 10% of basic salary. This three-way minimum calculation means many salaried employees claim less HRA exemption than they are entitled to, or incorrectly calculate their taxable HRA. This calculator automates all three calculations simultaneously and shows which of the three limits applies in your specific situation, along with the resulting annual tax saving at each applicable tax slab rate.
         </div>
 
         <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "24px", marginBottom: "16px" }}>
@@ -77,10 +77,10 @@ export default function IndiaHRA() {
             <label style={{ fontSize: "12px", fontWeight: "600", color: "#374151", display: "block", marginBottom: "6px" }}>City Type</label>
             <div style={{ display: "flex", gap: "8px" }}>
               <button onClick={() => setIsMetro(true)} style={{ flex: 1, padding: "9px 12px", borderRadius: "8px", border: "0.5px solid #C7D2FE", background: isMetro ? "#4F46E5" : "white", color: isMetro ? "white" : "#374151", fontSize: "13px", cursor: "pointer", fontWeight: "500" }}>
-                Metro (50%) — Mumbai, Delhi, Chennai, Kolkata
+                50% — Mumbai, Delhi, Kolkata, Chennai, Bengaluru, Hyderabad, Pune, Ahmedabad
               </button>
               <button onClick={() => setIsMetro(false)} style={{ flex: 1, padding: "9px 12px", borderRadius: "8px", border: "0.5px solid #C7D2FE", background: !isMetro ? "#4F46E5" : "white", color: !isMetro ? "white" : "#374151", fontSize: "13px", cursor: "pointer", fontWeight: "500" }}>
-                Non-Metro (40%) — All other cities
+                40% — All other cities
               </button>
             </div>
           </div>
@@ -129,7 +129,7 @@ export default function IndiaHRA() {
             </div>
 
             <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "10px", padding: "12px 16px", fontSize: "11px", color: "#6B7280" }}>
-              ⚠️ HRA exemption is available only for salaried individuals under the Old Tax Regime. Rent receipts must be preserved. PAN of landlord is required if monthly rent exceeds ₹1,00,000. Claim via Form 16 or ITR filing.
+              ⚠️ HRA exemption is available only for salaried individuals under the Old Tax Regime. Rent receipts must be preserved. PAN of landlord is required if rent exceeds ₹1,00,000 a year. Bengaluru, Hyderabad, Pune and Ahmedabad moved from 40% to 50% on 1 April 2026. Claim via Form 16 or ITR filing.
             </div>
           </>
         )}

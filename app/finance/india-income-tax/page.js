@@ -31,7 +31,8 @@ function calcNewRegime(grossIncome) {
   const stdDed = 75000;
   const taxable = Math.max(0, grossIncome - stdDed);
   let tax = calcBandTax(taxable, NEW_BANDS);
-  const rebate = taxable <= 1275000 ? Math.min(tax, 60000) : 0;
+  // Taxable income up to ₹12 lakh: full rebate. Just above it, marginal relief caps tax at the excess over ₹12 lakh.
+  const rebate = taxable <= 1200000 ? Math.min(tax, 60000) : Math.max(0, tax - (taxable - 1200000));
   tax = Math.max(0, tax - rebate);
   const cess = tax * 0.04;
   return { taxable, tax, rebate, cess, total: tax + cess };
@@ -57,11 +58,11 @@ function calcOldRegime(grossIncome, ageGroup, ded80C, ded80D, hra, homeLoan) {
 }
 
 const INDIA_TAX_FAQS = [
-  { q: "Which tax regime is better for salaried employees in India?", a: "The New Regime is generally better if your total deductions under 80C, HRA, home loan interest and other sections are less than ₹3.75 lakh. If your deductions exceed this, the Old Regime may result in lower tax. Use this calculator to compare both regimes with your actual numbers." },
-  { q: "Is income up to ₹12 lakh really tax free in India in FY 2025-26?", a: "Under the New Regime, income up to ₹12,75,000 is effectively tax-free after applying the ₹75,000 standard deduction and the ₹60,000 Section 87A rebate. Note that the rebate is not available if your income exceeds ₹12,75,000 — even by one rupee — and the full tax becomes payable." },
+  { q: "Which tax regime is better for salaried employees in India?", a: "It depends on your income and deductions. For salaries up to ₹12.75 lakh the New Regime already brings tax to zero. At around ₹25 lakh, the Old Regime only wins if your deductions (80C, HRA, home loan interest and others) come to more than about ₹8 lakh on top of the standard deduction. Use this calculator to compare both regimes with your actual numbers." },
+  { q: "Is income up to ₹12 lakh really tax free in India in FY 2026-27?", a: "Under the New Regime, salary up to ₹12,75,000 is effectively tax-free after applying the ₹75,000 standard deduction and the ₹60,000 Section 87A rebate. Just above that, marginal relief applies: your tax before cess cannot be more than the amount by which your taxable income exceeds ₹12,00,000." },
   { q: "What is the Health and Education Cess?", a: "A 4% Health and Education Cess is applied on top of your calculated income tax. It applies under both the Old and New Regime and is mandatory. It funds health and education schemes under the government budget." },
   { q: "Can I switch between Old and New tax regimes every year?", a: "Salaried employees can switch between Old and New regimes every financial year when filing their ITR. However business owners and those with professional income can switch only once." },
-  { q: "What is Section 87A rebate?", a: "Section 87A provides a tax rebate of up to ₹12,500 (Old Regime) or ₹60,000 (New Regime for FY 2025-26). Under the New Regime, if your total tax liability before cess is ₹60,000 or less — meaning your income is up to ₹12,75,000 — the entire tax is waived." },
+  { q: "What is Section 87A rebate?", a: "Section 87A provides a tax rebate of up to ₹12,500 (Old Regime) or ₹60,000 (New Regime for FY 2026-27). Under the New Regime, if your taxable income is up to ₹12,00,000 — a salary of up to ₹12,75,000 — the entire tax is waived." },
 ];
 
 export default function IndiaIncomeTax() {
@@ -83,14 +84,14 @@ export default function IndiaIncomeTax() {
       <Header breadcrumbs={[{ label: "Finance", href: "/finance" }, { label: "India Income Tax" }]} />
       <div style={{ maxWidth: "760px", margin: "0 auto", padding: "32px 24px" }}>
         <div style={{ marginBottom: "20px" }}>
-          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>Income Tax Calculator India FY 2025-26</h1>
+          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>Income Tax Calculator India FY 2026-27</h1>
           <p style={{ fontSize: "14px", color: "#6B7280" }}>Compare Old vs New Regime — includes 87A rebate, cess, and all major deductions.</p>
         </div>
 
-        <LastUpdated date="January 2025" source="Income Tax India" sourceUrl="https://incometax.gov.in" />
+        <LastUpdated date="December 2026" source="Income Tax India" sourceUrl="https://incometax.gov.in" />
 
         <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "20px", marginBottom: "20px", fontSize: "14px", color: "#4B5563", lineHeight: "1.8" }}>
-          India&apos;s income tax system for FY 2025-26 offers a choice between the Old Regime with deductions and the New Regime with lower flat rates. Under the New Regime, zero tax is payable on income up to ₹12.75 lakh after the ₹75,000 standard deduction and ₹60,000 Section 87A rebate. The Old Regime is beneficial if you have significant deductions under Section 80C (PPF, ELSS, LIC up to ₹1.5 lakh), home loan interest (up to ₹2 lakh), or HRA exemption. This calculator computes tax under both regimes and recommends which one saves you more money based on your specific income and deductions.
+          India&apos;s income tax system for FY 2026-27 offers a choice between the Old Regime with deductions and the New Regime with lower flat rates. Under the New Regime, zero tax is payable on salary up to ₹12.75 lakh after the ₹75,000 standard deduction and ₹60,000 Section 87A rebate. The Old Regime is beneficial if you have significant deductions under Section 80C (PPF, ELSS, LIC up to ₹1.5 lakh), home loan interest (up to ₹2 lakh), or HRA exemption. This calculator computes tax under both regimes and recommends which one saves you more money based on your specific income and deductions.
         </div>
 
         <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "24px", marginBottom: "16px" }}>
@@ -157,7 +158,7 @@ export default function IndiaIncomeTax() {
             {/* Side-by-side comparison */}
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", marginBottom: "16px" }}>
               {[
-                { label: "New Regime (FY 2025-26)", r: newR, isNew: true },
+                { label: "New Regime (FY 2026-27)", r: newR, isNew: true },
                 { label: "Old Regime (with deductions)", r: oldR, isNew: false },
               ].map(({ label, r, isNew }) => (
                 <div key={label} style={{ background: "white", border: `0.5px solid ${recommended === (isNew ? "new" : "old") ? "#A5B4FC" : "#E0E7FF"}`, borderRadius: "12px", padding: "18px 20px" }}>
@@ -168,7 +169,7 @@ export default function IndiaIncomeTax() {
                   {[
                     { label: "Taxable income", val: r.taxable },
                     { label: "Tax (before rebate)", val: r.tax + r.rebate },
-                    { label: "Rebate u/s 87A", val: -r.rebate },
+                    { label: "87A rebate / marginal relief", val: -r.rebate },
                     { label: "Health & Ed Cess (4%)", val: r.cess },
                   ].map((row) => (
                     <div key={row.label} style={{ display: "flex", justifyContent: "space-between", padding: "5px 0", borderBottom: "0.5px solid #F3F4F6", fontSize: "12px" }}>
@@ -190,7 +191,7 @@ export default function IndiaIncomeTax() {
             </div>
 
             <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "10px", padding: "12px 16px", fontSize: "11px", color: "#6B7280" }}>
-              ⚠️ Based on FY 2025-26 (AY 2026-27) slab rates. New regime standard deduction is ₹75,000. Old regime standard deduction is ₹50,000. Surcharge not applied for incomes under ₹50 lakh. Consult a CA for exact tax liability.
+              ⚠️ Based on FY 2026-27 slab rates. New regime standard deduction is ₹75,000. Old regime standard deduction is ₹50,000. Surcharge on income above ₹50 lakh is not included. Consult a CA for exact tax liability.
             </div>
           </>
         )}
