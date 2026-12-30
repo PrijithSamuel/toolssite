@@ -41,7 +41,7 @@ function calcNewRegime(grossIncome) {
 function calcOldRegime(grossIncome, ageGroup, ded80C, ded80D, hra, homeLoan) {
   const stdDed = 50000;
   const exemptLimit = ageGroup === "60-80" ? 300000 : ageGroup === "80+" ? 500000 : 250000;
-  const totalDed = stdDed + Math.min(ded80C, 150000) + Math.min(ded80D, 25000) + hra + Math.min(homeLoan, 200000);
+  const totalDed = stdDed + Math.min(ded80C, 150000) + Math.min(ded80D, ageGroup === "below60" ? 25000 : 50000) + hra + Math.min(homeLoan, 200000);
   const taxable = Math.max(0, grossIncome - totalDed);
   const taxableAboveExempt = Math.max(0, taxable - exemptLimit);
   const OLD_BANDS = [
@@ -121,7 +121,7 @@ export default function IndiaIncomeTax() {
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
               {[
                 { label: "80C — PPF / ELSS / LIC / EPF (max ₹1.5L)", val: ded80C, set: setDed80C },
-                { label: "80D — Health Insurance (max ₹25,000)", val: ded80D, set: setDed80D },
+                { label: `80D — Own & Family Health Insurance (max ₹${ageGroup === "below60" ? "25,000" : "50,000"})`, val: ded80D, set: setDed80D },
                 { label: "HRA Exemption (annual)", val: hra, set: setHra },
                 { label: "Home Loan Interest — Sec 24 (max ₹2L)", val: homeLoan, set: setHomeLoan },
               ].map((f) => (

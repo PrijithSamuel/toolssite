@@ -29,7 +29,7 @@ export default function IndiaHRA() {
 
   const exemption = Math.max(0, Math.min(limit1, limit2, limit3));
   const taxableHRA = annualHRA - exemption;
-  const taxSaving = exemption * (taxSlab / 100);
+  const taxSaving = exemption * (taxSlab / 100) * 1.04; // includes 4% cess
 
   const minLabel = [
     { val: limit1, label: "Actual HRA received" },

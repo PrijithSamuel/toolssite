@@ -18,10 +18,8 @@ export default function IndiaGratuity() {
   const yrsVal = parseInt(years) || 0;
   const monthsVal = parseInt(months) || 0;
 
-  // Round up service years: 6+ months = full year for covered
-  let serviceYears = yrsVal;
-  if (isCovered && monthsVal >= 6) serviceYears = yrsVal + 1;
-  else if (!isCovered) serviceYears = yrsVal + monthsVal / 12;
+  // Covered: more than 6 extra months counts as a full year. Not covered: completed years only.
+  const serviceYears = isCovered && monthsVal > 6 ? yrsVal + 1 : yrsVal;
 
   const gratuity = isCovered
     ? basicVal * serviceYears * (15 / 26)
@@ -65,7 +63,7 @@ export default function IndiaGratuity() {
               <input type="number" value={years} onChange={(e) => setYears(e.target.value)} style={{ width: "100%", border: "0.5px solid #C7D2FE", borderRadius: "8px", padding: "10px 12px", outline: "none", background: "white", fontSize: "16px", boxSizing: "border-box" }} />
             </div>
             <div>
-              <label style={{ fontSize: "12px", fontWeight: "600", color: "#374151", display: "block", marginBottom: "5px" }}>Additional Months</label>
+              <label style={{ fontSize: "12px", fontWeight: "600", color: "#374151", display: "block", marginBottom: "5px" }}>Extra Months (over 6 rounds up if covered)</label>
               <input type="number" min={0} max={11} value={months} onChange={(e) => setMonths(e.target.value)} style={{ width: "100%", border: "0.5px solid #C7D2FE", borderRadius: "8px", padding: "10px 12px", outline: "none", background: "white", fontSize: "16px", boxSizing: "border-box" }} />
             </div>
             <div>
