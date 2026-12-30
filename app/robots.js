@@ -4,6 +4,6 @@ export default function robots() {
       userAgent: "*",
       allow: "/",
     },
-    sitemap: "https://toolssite-kappa.vercel.app/sitemap.xml",
+    sitemap: "https://www.quiktoolkit.com/sitemap.xml",
   };
 }
