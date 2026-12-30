@@ -1,6 +1,6 @@
 export const metadata = {
-  title: "Sri Lanka Vehicle Import Duty Calculator 2025",
-  description: "Calculate import duty, excise duty, VAT and permit fees for importing a vehicle into Sri Lanka. Based on 2025 Customs rates and engine capacity bands.",
+  title: "Sri Lanka Vehicle Import Duty Calculator 2027",
+  description: "Estimate customs duty, excise duty, luxury tax, VAT and SSCL for importing a car into Sri Lanka. Enter the engine size and the excise rate for your vehicle.",
 };
 export default function Layout({ children }) {
   return children;

@@ -2,15 +2,12 @@
 import { useState } from "react";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
+import LastUpdated from "../../components/LastUpdated";
+import { calcStampDuty } from "../../lib/sriLankaTax";
 
 function fmt(n) { return Math.round(n).toLocaleString("en-LK"); }
 function fmtDec(n, d = 1) { return n.toLocaleString("en-LK", { minimumFractionDigits: d, maximumFractionDigits: d }); }
 
-function calcStampDuty(value) {
-  // 3% up to Rs.1,000,000, 4% above Rs.1,000,000
-  if (value <= 1000000) return Math.max(100, value * 0.03);
-  return 1000000 * 0.03 + (value - 1000000) * 0.04;
-}
 
 const TX_TYPES = [
   { val: "sale", label: "Sale / Transfer of Property" },
@@ -26,33 +23,19 @@ export default function SriLankaStampDuty() {
 
   const value = parseFloat(valueInput) || 0;
 
-  const stampDuty = value > 0 ? calcStampDuty(value) : 0;
-  const localGovtFee = value * 0.015;
-  const totalPayable = stampDuty + localGovtFee;
+  const breakdown = value > 0 ? calcStampDuty(value, txType) : [];
+  const stampDuty = breakdown.reduce((sum, r) => sum + r.amount, 0);
   const effectiveRate = value > 0 ? (stampDuty / value) * 100 : 0;
-
-  // Mortgage stamp duty is different — 1% of loan amount (simplified)
-  const mortgageStamp = txType === "mortgage" ? value * 0.01 : 0;
-  const displayStamp = txType === "mortgage" ? mortgageStamp : stampDuty;
-  const displayTotal = txType === "mortgage" ? mortgageStamp : totalPayable;
-
-  const breakdown = value > 0 && txType !== "mortgage" ? (
-    value <= 1000000
-      ? [{ label: `3% on Rs.${fmt(value)}`, amount: stampDuty }]
-      : [
-          { label: "3% on first Rs.1,000,000", amount: 30000 },
-          { label: `4% on Rs.${fmt(value - 1000000)} (balance)`, amount: (value - 1000000) * 0.04 },
-        ]
-  ) : [];
 
   return (
     <main className="min-h-screen" style={{ background: "#F5F3FF" }}>
       <Header breadcrumbs={[{ label: "Finance", href: "/finance" }, { label: "Stamp Duty Sri Lanka" }]} />
       <div style={{ maxWidth: "680px", margin: "0 auto", padding: "32px 24px" }}>
         <div style={{ marginBottom: "20px" }}>
-          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>Stamp Duty Calculator Sri Lanka 2025</h1>
-          <p style={{ fontSize: "14px", color: "#6B7280" }}>Calculate stamp duty and transfer fees for property transactions in Sri Lanka.</p>
+          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>Stamp Duty Calculator Sri Lanka 2027</h1>
+          <p style={{ fontSize: "14px", color: "#6B7280" }}>Calculate stamp duty (Western Province rates) for property transactions in Sri Lanka.</p>
         </div>
+        <LastUpdated date="December 2026" source="Western Province Revenue Department" sourceUrl="http://www.revenuedept.wp.gov.lk/en/?page_id=18045" />
 
         <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "24px", marginBottom: "16px" }}>
           <div style={{ marginBottom: "18px" }}>
@@ -97,20 +80,8 @@ export default function SriLankaStampDuty() {
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "16px" }}>
                 <div style={{ textAlign: "center" }}>
                   <div style={{ fontSize: "11px", color: "#EF4444", fontWeight: "600", marginBottom: "4px", textTransform: "uppercase" }}>Stamp Duty</div>
-                  <div style={{ fontSize: "32px", fontWeight: "700", color: "#EF4444" }}>Rs.{fmt(displayStamp)}</div>
-                  <div style={{ fontSize: "11px", color: "#9CA3AF" }}>effective {fmtDec(effectiveRate)}%</div>
-                </div>
-                {txType !== "mortgage" && (
-                  <div style={{ textAlign: "center", borderLeft: "1px solid #C7D2FE", borderRight: "1px solid #C7D2FE" }}>
-                    <div style={{ fontSize: "11px", color: "#F97316", fontWeight: "600", marginBottom: "4px", textTransform: "uppercase" }}>Local Govt. Fee</div>
-                    <div style={{ fontSize: "32px", fontWeight: "700", color: "#F97316" }}>Rs.{fmt(localGovtFee)}</div>
-                    <div style={{ fontSize: "11px", color: "#9CA3AF" }}>1.5% of value</div>
-                  </div>
-                )}
-                <div style={{ textAlign: "center", borderLeft: txType !== "mortgage" ? "none" : "none" }}>
-                  <div style={{ fontSize: "11px", color: "#4F46E5", fontWeight: "600", marginBottom: "4px", textTransform: "uppercase" }}>Total Payable</div>
-                  <div style={{ fontSize: "32px", fontWeight: "700", color: "#4F46E5" }}>Rs.{fmt(displayTotal)}</div>
-                  <div style={{ fontSize: "11px", color: "#9CA3AF" }}>stamp duty {txType !== "mortgage" ? "+ transfer fee" : ""}</div>
+                  <div style={{ fontSize: "32px", fontWeight: "700", color: "#EF4444" }}>Rs.{fmt(stampDuty)}</div>
+                  <div style={{ fontSize: "11px", color: "#9CA3AF" }}>effective {fmtDec(effectiveRate, 2)}%</div>
                 </div>
               </div>
             </div>
@@ -124,19 +95,15 @@ export default function SriLankaStampDuty() {
                     <span style={{ color: "#EF4444", fontWeight: "500" }}>Rs.{fmt(r.amount)}</span>
                   </div>
                 ))}
-                <div style={{ padding: "10px 20px", borderBottom: "0.5px solid #F3F4F6", display: "flex", justifyContent: "space-between", fontSize: "13px" }}>
-                  <span style={{ color: "#374151" }}>Local Government Transfer Fee (1.5%)</span>
-                  <span style={{ color: "#F97316", fontWeight: "500" }}>Rs.{fmt(localGovtFee)}</span>
-                </div>
                 <div style={{ padding: "11px 20px", display: "flex", justifyContent: "space-between", fontSize: "13px", background: "#EEF2FF" }}>
                   <span style={{ fontWeight: "700", color: "#4F46E5" }}>Total Payable</span>
-                  <span style={{ fontWeight: "700", color: "#4F46E5", fontSize: "15px" }}>Rs.{fmt(displayTotal)}</span>
+                  <span style={{ fontWeight: "700", color: "#4F46E5", fontSize: "15px" }}>Rs.{fmt(stampDuty)}</span>
                 </div>
               </div>
             )}
 
             <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "10px", padding: "12px 16px", fontSize: "11px", color: "#6B7280" }}>
-              ⚠️ Stamp duty rates as per the Stamp Duty (Special Provisions) Act. First Rs.100 minimum applies. Consult a licensed notary or attorney for exact payable amounts and applicable exemptions.
+              ⚠️ Provinces set stamp duty on land transfers. This uses the Western Province rates; check the rate in other provinces. Land registration and notary fees are extra and not included. The 0.1% mortgage rate comes from published guides, not from an official page. Consult a licensed notary or attorney for exact payable amounts and applicable exemptions.
             </div>
           </>
         )}

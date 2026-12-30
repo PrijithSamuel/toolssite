@@ -2,25 +2,28 @@
 import { useState } from "react";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
+import LastUpdated from "../../components/LastUpdated";
 
-const brackets2024 = [
-  { rate: 0.10, min: 0, max: 11600 },
-  { rate: 0.12, min: 11601, max: 47150 },
-  { rate: 0.22, min: 47151, max: 100525 },
-  { rate: 0.24, min: 100526, max: 191950 },
-  { rate: 0.32, min: 191951, max: 243725 },
-  { rate: 0.35, min: 243726, max: 609350 },
-  { rate: 0.37, min: 609351, max: Infinity },
+// 2027 federal figures for a single filer (IRS, SSA). Update every January.
+const STANDARD_DEDUCTION = 16600;
+const SOCIAL_SECURITY_WAGE_BASE = 192300;
+const BRACKETS = [
+  { rate: 0.10, min: 0, max: 12800 },
+  { rate: 0.12, min: 12800, max: 52025 },
+  { rate: 0.22, min: 52025, max: 109125 },
+  { rate: 0.24, min: 109125, max: 208325 },
+  { rate: 0.32, min: 208325, max: 264550 },
+  { rate: 0.35, min: 264550, max: 661375 },
+  { rate: 0.37, min: 661375, max: Infinity },
 ];
 
-function calcTax(income) {
-  let tax = 0;
-  for (const b of brackets2024) {
-    if (income <= b.min - 1) break;
-    const taxable = Math.min(income, b.max) - (b.min - 1);
-    tax += taxable * b.rate;
-  }
-  return tax;
+function bracketTaxes(taxable) {
+  return BRACKETS.filter((b) => taxable > b.min).map((b) => ({ ...b, tax: (Math.min(taxable, b.max) - b.min) * b.rate }));
+}
+
+// 6.2% Social Security up to the wage base, 1.45% Medicare, plus 0.9% above $200,000
+function calcFica(income) {
+  return Math.min(income, SOCIAL_SECURITY_WAGE_BASE) * 0.062 + income * 0.0145 + Math.max(0, income - 200000) * 0.009;
 }
 
 function fmt(n, dec = 2) {
@@ -49,11 +52,13 @@ export default function SalaryCalculator() {
   const daily = annual / 260;
   const hourly = annual / 2080;
 
-  const tax = calcTax(annual);
+  const taxableIncome = Math.max(0, annual - STANDARD_DEDUCTION);
+  const appliedBrackets = bracketTaxes(taxableIncome);
+  const incomeTax = appliedBrackets.reduce((sum, b) => sum + b.tax, 0);
+  const fica = calcFica(annual);
+  const tax = incomeTax + fica;
   const netAnnual = annual - tax;
   const effectiveRate = annual > 0 ? (tax / annual) * 100 : 0;
-
-  const appliedBrackets = brackets2024.filter((b) => annual >= b.min);
 
   return (
     <main className="min-h-screen" style={{ background: "#F5F3FF" }}>
@@ -63,6 +68,7 @@ export default function SalaryCalculator() {
           <h1 style={{ fontSize: "28px", fontWeight: "500", color: "#1E1B4B", marginBottom: "6px" }}>Salary Calculator</h1>
           <p style={{ fontSize: "14px", color: "#6B7280" }}>Break down annual salary into monthly, weekly, and hourly rates with estimated US taxes.</p>
         </div>
+        <LastUpdated date="December 2026 (2027 rates)" source="IRS" sourceUrl="https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2027-taxpayers-continue-to-benefit-from-the-working-families-tax-cuts" />
 
         <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "24px", marginBottom: "16px" }}>
           <label style={{ fontSize: "13px", fontWeight: "500", color: "#374151", display: "block", marginBottom: "6px" }}>Annual Salary ($)</label>
@@ -88,7 +94,7 @@ export default function SalaryCalculator() {
             </div>
 
             <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "12px", padding: "20px 24px", marginBottom: "16px" }}>
-              <div style={{ fontSize: "11px", fontWeight: "500", color: "#6366F1", marginBottom: "12px", textTransform: "uppercase", letterSpacing: "0.5px" }}>Estimated US Federal Tax (2024, Single Filer)</div>
+              <div style={{ fontSize: "11px", fontWeight: "500", color: "#6366F1", marginBottom: "12px", textTransform: "uppercase", letterSpacing: "0.5px" }}>Estimated US Federal Tax and FICA (2027, Single Filer)</div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "16px", marginBottom: "16px" }}>
                 <div style={{ textAlign: "center" }}>
                   <div style={{ fontSize: "11px", color: "#6B7280", marginBottom: "4px" }}>Est. Tax</div>
@@ -105,18 +111,21 @@ export default function SalaryCalculator() {
               </div>
 
               <div style={{ fontSize: "12px", fontWeight: "500", color: "#374151", marginBottom: "8px" }}>Tax Brackets Applied</div>
+              <div style={{ fontSize: "12px", color: "#6B7280", padding: "4px 0" }}>Taxable income after the ${fmt(STANDARD_DEDUCTION, 0)} standard deduction: ${fmt(taxableIncome)}</div>
               {appliedBrackets.map((b) => {
-                const taxable = Math.min(annual, b.max) - (b.min - 1);
-                const bracketTax = taxable * b.rate;
                 return (
                   <div key={b.rate} style={{ display: "flex", justifyContent: "space-between", fontSize: "12px", color: "#6B7280", padding: "4px 0", borderBottom: "0.5px solid #E0E7FF" }}>
                     <span style={{ color: "#374151" }}>{(b.rate * 100).toFixed(0)}% bracket (${fmt(b.min, 0)} – {b.max === Infinity ? "+" : "$" + fmt(b.max, 0)})</span>
-                    <span style={{ color: "#EF4444", fontWeight: "500" }}>−${fmt(bracketTax)}</span>
+                    <span style={{ color: "#EF4444", fontWeight: "500" }}>−${fmt(b.tax)}</span>
                   </div>
                 );
               })}
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "12px", color: "#6B7280", padding: "4px 0", borderBottom: "0.5px solid #E0E7FF" }}>
+                <span style={{ color: "#374151" }}>FICA (Social Security and Medicare)</span>
+                <span style={{ color: "#EF4444", fontWeight: "500" }}>−${fmt(fica)}</span>
+              </div>
               <div style={{ fontSize: "11px", color: "#9CA3AF", marginTop: "8px" }}>
-                * Estimate only. Does not include FICA (7.65%), state tax, or deductions.
+                * Estimate only. Uses the standard deduction. Does not include state or local tax, retirement contributions, credits or other deductions.
               </div>
             </div>
           </>

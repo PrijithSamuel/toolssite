@@ -2,27 +2,13 @@
 import { useState } from "react";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
+import LastUpdated from "../../components/LastUpdated";
+import {
+  CHILDCARE_TYPES, CHILD_BENEFIT_QUARTER, MAX_RENT, huurtoeslag as calcHuurtoeslag, kinderopvangtoeslag as calcKinderopvang, zorgtoeslag as calcZorgtoeslag,
+} from "../../lib/dutchBenefits";
 
 function fmt(n) { return Math.round(n).toLocaleString("nl-NL"); }
 function fmtDec(n, d = 2) { return n.toLocaleString("nl-NL", { minimumFractionDigits: d, maximumFractionDigits: d }); }
-
-// Zorgtoeslag 2025
-const ZORGTOESLAG_MAX_SINGLE = 154;
-const ZORGTOESLAG_MAX_PARTNER = 263;
-const ZORGTOESLAG_LIMIT_SINGLE = 37496;
-const ZORGTOESLAG_LIMIT_PARTNER = 47368;
-
-// Huurtoeslag 2025
-const HUURTOESLAG_MAX_RENT = 879.66;
-const HUURTOESLAG_MAX_ALLOWANCE = 417;
-const HUURTOESLAG_LIMIT = 31375;
-
-// Kinderbijslag 2025
-const KINDERBIJSLAG_PER_Q = 280;
-
-// Kinderopvangtoeslag 2025
-const KOT_MAX_PCT = 0.96;
-const KOT_HOURLY_MAX = 10.25;
 
 export default function NetherlandsToeslagen() {
   const [income, setIncome] = useState("35000");
@@ -30,42 +16,28 @@ export default function NetherlandsToeslagen() {
   const [partnerIncome, setPartnerIncome] = useState("0");
   const [renting, setRenting] = useState(true);
   const [rent, setRent] = useState("900");
-  const [children, setChildren] = useState("0");
+  const [kidsYoung, setKidsYoung] = useState("0");
+  const [kidsMiddle, setKidsMiddle] = useState("0");
+  const [kidsTeen, setKidsTeen] = useState("0");
+  const [careType, setCareType] = useState("daycare");
   const [childcareHours, setChildcareHours] = useState("0");
 
   const inc = parseFloat(income) || 0;
   const pInc = parseFloat(partnerIncome) || 0;
   const totalIncome = hasPartner ? inc + pInc : inc;
   const rentVal = parseFloat(rent) || 0;
-  const childrenNum = parseInt(children) || 0;
+  const count = (v) => Math.max(0, parseInt(v) || 0);
+  const careKids = count(kidsYoung) + count(kidsMiddle);
+  const childrenNum = careKids + count(kidsTeen);
+  const people = 1 + (hasPartner ? 1 : 0) + childrenNum;
   const ccHours = parseFloat(childcareHours) || 0;
 
-  // Zorgtoeslag
-  const zorgLimit = hasPartner ? ZORGTOESLAG_LIMIT_PARTNER : ZORGTOESLAG_LIMIT_SINGLE;
-  const zorgMax = hasPartner ? ZORGTOESLAG_MAX_PARTNER : ZORGTOESLAG_MAX_SINGLE;
-  const zorgEligible = totalIncome <= zorgLimit;
-  let zorgtoeslag = 0;
-  if (zorgEligible) {
-    const phase = Math.max(0, 1 - totalIncome / zorgLimit);
-    zorgtoeslag = zorgMax * Math.sqrt(phase);
-    zorgtoeslag = Math.min(zorgMax, Math.max(0, zorgtoeslag));
-  }
-
-  // Huurtoeslag
-  const huurEligible = renting && totalIncome <= HUURTOESLAG_LIMIT && rentVal <= HUURTOESLAG_MAX_RENT;
-  let huurtoeslag = 0;
-  if (huurEligible) {
-    const incomePhase = Math.max(0, 1 - totalIncome / HUURTOESLAG_LIMIT);
-    huurtoeslag = Math.min(HUURTOESLAG_MAX_ALLOWANCE, HUURTOESLAG_MAX_ALLOWANCE * incomePhase);
-  }
-
-  // Kinderbijslag (universal)
-  const kinderbijslag = childrenNum > 0 ? (childrenNum * KINDERBIJSLAG_PER_Q) / 3 : 0;
-
-  // Kinderopvangtoeslag
-  const ccAnnualHours = ccHours * 52;
-  const ccCosts = ccAnnualHours * KOT_HOURLY_MAX;
-  const kinderopvangtoeslag = childrenNum > 0 && ccHours > 0 ? (ccCosts * KOT_MAX_PCT) / 12 : 0;
+  const zorgtoeslag = calcZorgtoeslag(totalIncome, hasPartner);
+  const zorgEligible = zorgtoeslag > 0;
+  const huurtoeslag = renting ? calcHuurtoeslag(totalIncome, rentVal, people) : 0;
+  const huurEligible = huurtoeslag > 0;
+  const kinderbijslag = (count(kidsYoung) * CHILD_BENEFIT_QUARTER.young + count(kidsMiddle) * CHILD_BENEFIT_QUARTER.middle + count(kidsTeen) * CHILD_BENEFIT_QUARTER.teen) / 3;
+  const kinderopvangtoeslag = calcKinderopvang(totalIncome, careKids, ccHours, careType);
 
   const totalMonthly = zorgtoeslag + huurtoeslag + kinderbijslag + kinderopvangtoeslag;
   const totalAnnual = totalMonthly * 12;
@@ -76,7 +48,7 @@ export default function NetherlandsToeslagen() {
       desc: "Healthcare allowance",
       monthly: zorgtoeslag,
       eligible: zorgEligible,
-      reason: !zorgEligible ? `Income €${fmt(totalIncome)} exceeds limit €${fmt(zorgLimit)}` : null,
+      reason: "Income too high",
       color: "#4F46E5",
     },
     {
@@ -84,7 +56,8 @@ export default function NetherlandsToeslagen() {
       desc: "Rent allowance",
       monthly: huurtoeslag,
       eligible: huurEligible,
-      reason: !renting ? "Only for renters" : totalIncome > HUURTOESLAG_LIMIT ? `Income €${fmt(totalIncome)} exceeds limit €${fmt(HUURTOESLAG_LIMIT)}` : rentVal > HUURTOESLAG_MAX_RENT ? `Rent €${fmt(rentVal)} exceeds max rent €${fmtDec(HUURTOESLAG_MAX_RENT)}` : null,
+      reason: !renting ? "Only for renters" : "Income too high or rent too low",
+      note: rentVal > MAX_RENT && renting ? `Rent counts up to €${fmtDec(MAX_RENT)}` : null,
       color: "#6366F1",
     },
     {
@@ -94,14 +67,14 @@ export default function NetherlandsToeslagen() {
       eligible: childrenNum > 0,
       reason: childrenNum === 0 ? "Enter number of children" : null,
       color: "#10B981",
-      note: "Universal — no income test",
+      note: "No income test — 2026 amounts",
     },
     {
       name: "Kinderopvangtoeslag",
       desc: "Childcare allowance",
       monthly: kinderopvangtoeslag,
-      eligible: childrenNum > 0 && ccHours > 0,
-      reason: childrenNum === 0 ? "Requires children" : ccHours === 0 ? "Enter weekly childcare hours" : null,
+      eligible: careKids > 0 && ccHours > 0,
+      reason: careKids === 0 ? "Requires children aged 0–11" : ccHours === 0 ? "Enter weekly childcare hours" : null,
       color: "#8B5CF6",
     },
   ];
@@ -111,9 +84,10 @@ export default function NetherlandsToeslagen() {
       <Header breadcrumbs={[{ label: "Finance", href: "/finance" }, { label: "Toeslagen Calculator" }]} />
       <div style={{ maxWidth: "720px", margin: "0 auto", padding: "32px 24px" }}>
         <div style={{ marginBottom: "20px" }}>
-          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>Toeslagen Calculator Nederland 2025</h1>
+          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>Toeslagen Calculator Nederland 2027</h1>
           <p style={{ fontSize: "14px", color: "#6B7280" }}>Check which Dutch government allowances (toeslagen) you qualify for and estimate your monthly amounts.</p>
         </div>
+        <LastUpdated date="December 2026 (2027 amounts)" source="Dienst Toeslagen" sourceUrl="https://www.belastingdienst.nl/wps/wcm/connect/nl/toeslagen-2027/topics/veranderingen-toeslagen-2027" />
 
         <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "24px", marginBottom: "16px" }}>
           <div style={{ marginBottom: "16px" }}>
@@ -162,18 +136,34 @@ export default function NetherlandsToeslagen() {
             )}
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
-            <div>
-              <label style={{ fontSize: "12px", fontWeight: "600", color: "#374151", display: "block", marginBottom: "5px" }}>Number of children (kinderen)</label>
-              <input type="number" min="0" value={children} onChange={(e) => setChildren(e.target.value)} style={{ width: "100%", border: "0.5px solid #C7D2FE", borderRadius: "8px", padding: "10px 12px", outline: "none", background: "white", fontSize: "16px", boxSizing: "border-box" }} />
-            </div>
-            {childrenNum > 0 && (
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "14px", marginBottom: "16px" }}>
               <div>
-                <label style={{ fontSize: "12px", fontWeight: "600", color: "#374151", display: "block", marginBottom: "5px" }}>Childcare hours per week</label>
+                <label style={{ fontSize: "12px", fontWeight: "600", color: "#374151", display: "block", marginBottom: "6px" }}>Children 0–5</label>
+                <input type="number" min="0" value={kidsYoung} onChange={(e) => setKidsYoung(e.target.value)} style={{ width: "100%", border: "0.5px solid #C7D2FE", borderRadius: "8px", padding: "10px 12px", outline: "none", background: "white", fontSize: "16px", boxSizing: "border-box" }} />
+              </div>
+              <div>
+                <label style={{ fontSize: "12px", fontWeight: "600", color: "#374151", display: "block", marginBottom: "6px" }}>Children 6–11</label>
+                <input type="number" min="0" value={kidsMiddle} onChange={(e) => setKidsMiddle(e.target.value)} style={{ width: "100%", border: "0.5px solid #C7D2FE", borderRadius: "8px", padding: "10px 12px", outline: "none", background: "white", fontSize: "16px", boxSizing: "border-box" }} />
+              </div>
+              <div>
+                <label style={{ fontSize: "12px", fontWeight: "600", color: "#374151", display: "block", marginBottom: "6px" }}>Children 12–17</label>
+                <input type="number" min="0" value={kidsTeen} onChange={(e) => setKidsTeen(e.target.value)} style={{ width: "100%", border: "0.5px solid #C7D2FE", borderRadius: "8px", padding: "10px 12px", outline: "none", background: "white", fontSize: "16px", boxSizing: "border-box" }} />
+              </div>
+          </div>
+          {careKids > 0 && (
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
+              <div>
+                <label style={{ fontSize: "12px", fontWeight: "600", color: "#374151", display: "block", marginBottom: "6px" }}>Childcare hours per week, per child (0–11)</label>
                 <input type="number" min="0" value={childcareHours} onChange={(e) => setChildcareHours(e.target.value)} style={{ width: "100%", border: "0.5px solid #C7D2FE", borderRadius: "8px", padding: "10px 12px", outline: "none", background: "white", fontSize: "16px", boxSizing: "border-box" }} />
               </div>
-            )}
-          </div>
+              <div>
+                <label style={{ fontSize: "12px", fontWeight: "600", color: "#374151", display: "block", marginBottom: "6px" }}>Type of childcare</label>
+                <select value={careType} onChange={(e) => setCareType(e.target.value)} style={{ width: "100%", border: "0.5px solid #C7D2FE", borderRadius: "8px", padding: "10px 12px", outline: "none", background: "white", fontSize: "16px", boxSizing: "border-box" }}>
+                  {Object.entries(CHILDCARE_TYPES).map(([id, t]) => <option key={id} value={id}>{t.label}</option>)}
+                </select>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Results */}
@@ -219,7 +209,7 @@ export default function NetherlandsToeslagen() {
         </div>
 
         <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "10px", padding: "12px 16px", fontSize: "11px", color: "#6B7280" }}>
-          ⚠️ Indicatieve berekening op basis van 2025 tarieven van de Belastingdienst. Vraag toeslagen aan via toeslagen.nl of de DigiD app. Toeslagen worden verrekend op basis van je definitieve jaarinkomen.
+          ⚠️ Indicatieve berekening met bedragen voor 2027. Voor kinderbijslag zijn de bedragen van de tweede helft van 2026 gebruikt, omdat de SVB de bedragen voor 2027 nog niet had gepubliceerd. Kinderopvangtoeslag geldt alleen als jij en je partner werken, en over maximaal €11,60 (dagopvang), €10,31 (BSO) of €8,77 (gastouder) per uur en 230 uur per maand per kind. Er gelden vermogensgrenzen, en andere regels als iedereen in huis jonger is dan 21. Maak een proefberekening bij de Dienst Toeslagen voor je exacte bedrag. Vraag toeslagen aan via toeslagen.nl of de DigiD app. Toeslagen worden verrekend op basis van je definitieve jaarinkomen.
         </div>
       </div>
       <Footer />

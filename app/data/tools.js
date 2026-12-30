@@ -107,10 +107,10 @@ const tools = [
 
   // Finance additions
   { name: "TVA Calculator", description: "Calculate French VAT (TVA) — add or remove tax (HT/TTC)", href: "/finance/vat-calculator", category: "Finance", icon: "🧾", badge: "New" },
-  { name: "French Tax Calculator", description: "Estimate 2024 French income tax (Impôt sur le revenu)", href: "/finance/french-tax-calculator", category: "Finance", icon: "🇫🇷", badge: "New" },
+  { name: "French Tax Calculator", description: "Estimate 2026 French income tax (Impôt sur le revenu)", href: "/finance/french-tax-calculator", category: "Finance", icon: "🇫🇷", badge: "New" },
 
   // German Finance Tools
-  { name: "Brutto-Netto-Rechner 2025", description: "German salary calculator — Steuerklassen, Bundesland, all social deductions", href: "/finance/brutto-netto", category: "Finance", icon: "🇩🇪", badge: "New" },
+  { name: "Brutto-Netto-Rechner 2027", description: "German salary calculator — Steuerklassen, Bundesland, all social deductions", href: "/finance/brutto-netto", category: "Finance", icon: "🇩🇪", badge: "New" },
   { name: "Mehrwertsteuer-Rechner", description: "German VAT calculator — MwSt berechnen 19% / 7%, Netto ↔ Brutto", href: "/finance/mehrwertsteuer", category: "Finance", icon: "🧾", badge: "New" },
   { name: "Notendurchschnitt Rechner", description: "German grade average calculator with weighted subjects and Bavarian formula", href: "/finance/german-grade-calculator", category: "Finance", icon: "🎓", badge: "New" },
   { name: "Kurzarbeitergeld-Rechner", description: "Calculate German short-time work allowance (60% or 67% net difference)", href: "/finance/kurzarbeit", category: "Finance", icon: "⏸️", badge: "New" },
@@ -135,21 +135,21 @@ const tools = [
   { name: "Irish Pension Calculator 2027", description: "Pension tax relief by age, net cost, and retirement pot projection", href: "/finance/ireland-pension", category: "Finance", icon: "🏦", badge: "New" },
 
   // Dutch / Netherlands Finance Tools
-  { name: "Dutch Income Tax Calculator 2025", description: "Bruto netto berekenen — Box 1 tax, heffingskortingen, 30% ruling Netherlands", href: "/finance/netherlands-tax", category: "Finance", icon: "🇳🇱", badge: "New" },
-  { name: "BTW Calculator Nederland 2025", description: "Dutch VAT calculator — 21%, 9%, 0% BTW, excl. and incl. berekenen", href: "/finance/netherlands-btw", category: "Finance", icon: "🧾", badge: "New" },
-  { name: "30% Ruling Calculator Netherlands 2025", description: "Calculate 30%-regeling tax saving — eligibility check for expats", href: "/finance/netherlands-30-percent", category: "Finance", icon: "💼", badge: "New" },
-  { name: "Hypotheek Calculator Nederland 2025", description: "Dutch mortgage — maandlast, hypotheekrenteaftrek, overdrachtsbelasting, NHG", href: "/finance/netherlands-mortgage", category: "Finance", icon: "🏠", badge: "New" },
-  { name: "ZZP Belasting Calculator 2025", description: "Dutch freelancer tax — winst, MKB-winstvrijstelling, zelfstandigenaftrek, BTW", href: "/finance/netherlands-zzp", category: "Finance", icon: "💻", badge: "New" },
-  { name: "Toeslagen Calculator Nederland 2025", description: "Dutch allowances — zorgtoeslag, huurtoeslag, kinderbijslag, kinderopvangtoeslag", href: "/finance/netherlands-toeslagen", category: "Finance", icon: "🏛️", badge: "New" },
+  { name: "Dutch Income Tax Calculator 2027", description: "Bruto netto berekenen — Box 1 tax, heffingskortingen, 30% ruling Netherlands", href: "/finance/netherlands-tax", category: "Finance", icon: "🇳🇱", badge: "New" },
+  { name: "BTW Calculator Nederland 2027", description: "Dutch VAT calculator — 21%, 9%, 0% BTW, excl. and incl. berekenen", href: "/finance/netherlands-btw", category: "Finance", icon: "🧾", badge: "New" },
+  { name: "30% Ruling Calculator Netherlands 2027", description: "Expat scheme tax saving, 27% from 2027 — eligibility check for expats", href: "/finance/netherlands-30-percent", category: "Finance", icon: "💼", badge: "New" },
+  { name: "Hypotheek Calculator Nederland 2027", description: "Dutch mortgage — maandlast, hypotheekrenteaftrek, overdrachtsbelasting, NHG", href: "/finance/netherlands-mortgage", category: "Finance", icon: "🏠", badge: "New" },
+  { name: "ZZP Belasting Calculator 2027", description: "Dutch freelancer tax — winst, MKB-winstvrijstelling, zelfstandigenaftrek, BTW", href: "/finance/netherlands-zzp", category: "Finance", icon: "💻", badge: "New" },
+  { name: "Toeslagen Calculator Nederland 2027", description: "Dutch allowances — zorgtoeslag, huurtoeslag, kinderbijslag, kinderopvangtoeslag", href: "/finance/netherlands-toeslagen", category: "Finance", icon: "🏛️", badge: "New" },
 
   // Sri Lanka Finance Tools
-  { name: "Sri Lanka Salary Calculator 2025", description: "EPF (8%), ETF (3%) and APIT deductions — net take-home salary LKR 2025", href: "/finance/sri-lanka-salary", category: "Finance", icon: "🇱🇰", badge: "New" },
-  { name: "EPF ETF Retirement Calculator Sri Lanka 2025", description: "Project EPF/ETF savings balance at retirement with 8% compound interest", href: "/finance/sri-lanka-epf", category: "Finance", icon: "🏦", badge: "New" },
-  { name: "Vehicle Import Duty Calculator Sri Lanka 2025", description: "Customs duty, excise, VAT and total landed cost for vehicle imports to Sri Lanka", href: "/finance/sri-lanka-vehicle", category: "Finance", icon: "🚗", badge: "New" },
-  { name: "Income Tax Calculator Sri Lanka 2025", description: "APIT annual PIT slabs 2025 — salary, business, rent and interest income LKR", href: "/finance/sri-lanka-income-tax", category: "Finance", icon: "📊", badge: "New" },
-  { name: "Stamp Duty Calculator Sri Lanka 2025", description: "Stamp duty and transfer fees for property transactions in Sri Lanka", href: "/finance/sri-lanka-stamp-duty", category: "Finance", icon: "📑", badge: "New" },
-  { name: "Fixed Deposit Calculator Sri Lanka 2025", description: "FD interest, withholding tax (5%) and net maturity — bank rate comparison LKR", href: "/finance/sri-lanka-fixed-deposit", category: "Finance", icon: "🏧", badge: "New" },
-  { name: "VAT Calculator Sri Lanka 2025", description: "Calculate VAT at 18% and SSCL 2.5% in Sri Lanka — add or remove VAT LKR", href: "/finance/sri-lanka-vat", category: "Finance", icon: "🧾", badge: "New" },
+  { name: "Sri Lanka Salary Calculator 2026/27", description: "EPF (8%), ETF (3%) and APIT deductions — net take-home salary LKR 2026/27", href: "/finance/sri-lanka-salary", category: "Finance", icon: "🇱🇰", badge: "New" },
+  { name: "EPF ETF Retirement Calculator Sri Lanka 2027", description: "Project EPF/ETF savings balance at retirement with compound interest", href: "/finance/sri-lanka-epf", category: "Finance", icon: "🏦", badge: "New" },
+  { name: "Vehicle Import Duty Calculator Sri Lanka 2027", description: "Customs duty, excise, VAT and total landed cost for vehicle imports to Sri Lanka", href: "/finance/sri-lanka-vehicle", category: "Finance", icon: "🚗", badge: "New" },
+  { name: "Income Tax Calculator Sri Lanka 2026/27", description: "APIT annual PIT slabs 2026/27 — salary, business, rent and interest income LKR", href: "/finance/sri-lanka-income-tax", category: "Finance", icon: "📊", badge: "New" },
+  { name: "Stamp Duty Calculator Sri Lanka 2027", description: "Stamp duty for property transactions in Sri Lanka", href: "/finance/sri-lanka-stamp-duty", category: "Finance", icon: "📑", badge: "New" },
+  { name: "Fixed Deposit Calculator Sri Lanka 2027", description: "FD interest, withholding tax (10%) and net maturity value in LKR", href: "/finance/sri-lanka-fixed-deposit", category: "Finance", icon: "🏧", badge: "New" },
+  { name: "VAT Calculator Sri Lanka 2027", description: "Calculate VAT at 18% and SSCL 2.5% in Sri Lanka — add or remove VAT LKR", href: "/finance/sri-lanka-vat", category: "Finance", icon: "🧾", badge: "New" },
 
   // Canada Finance Tools
   { name: "Canadian Income Tax Calculator 2027", description: "Federal + provincial tax, CPP and EI — CRA 2027 rates all provinces and territories", href: "/finance/canada-income-tax", category: "Finance", icon: "🇨🇦", badge: "New" },

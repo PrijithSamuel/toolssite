@@ -2,25 +2,18 @@
 import { useState } from "react";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
+import LastUpdated from "../../components/LastUpdated";
+import { careRates, incomeTax, taxableWage } from "../../lib/germanyTax";
 
 
 
 function fmt(n) { return Math.round(n).toLocaleString("de-DE"); }
 
-// German income tax (EST) simplified for Abfindung calculation
-function est(zvE) {
-  if (zvE <= 11604) return 0;
-  if (zvE <= 17005) { const y = (zvE - 11604) / 10000; return (974.07 * y + 1400) * y; }
-  if (zvE <= 66760) { const z = (zvE - 17005) / 10000; return (206.43 * z + 2397) * z + 938.24; }
-  if (zvE <= 277825) return 0.42 * zvE - 10602.13;
-  return 0.45 * zvE - 18936.88;
-}
-
 // Fünftelregelung: tax on severance = 5 × (tax on income + 1/5 abfindung − tax on income)
 function calcAbfindungTax(grossAnnual, abfindung) {
-  const baseIncome = Math.max(0, grossAnnual - 1266); // basic deduction
-  const taxBase = Math.round(est(baseIncome));
-  const taxWith = Math.round(est(baseIncome + abfindung / 5));
+  const baseIncome = taxableWage(grossAnnual, 1, careRates(true).employee);
+  const taxBase = Math.round(incomeTax(baseIncome));
+  const taxWith = Math.round(incomeTax(baseIncome + abfindung / 5));
   const taxOnAbfindung = Math.max(0, (taxWith - taxBase) * 5);
   return { taxOnAbfindung, effectiveRate: abfindung > 0 ? (taxOnAbfindung / abfindung) * 100 : 0 };
 }
@@ -42,15 +35,8 @@ export default function Abfindung() {
   const { taxOnAbfindung, effectiveRate } = abfindung > 0 ? calcAbfindungTax(annualGross, abfindung) : { taxOnAbfindung: 0, effectiveRate: 0 };
   const netAbfindung = abfindung - taxOnAbfindung;
 
-  // Age-based multipliers (§ 1a KSchG)
-  const ageMultipliers = [
-    { condition: "Standard", multi: 0.5 },
-    { condition: "Age ≥ 50 and ≥ 15 years service", multi: 0.6 },
-    { condition: "Age ≥ 55 and ≥ 20 years service", multi: 0.75 },
-  ];
-
-  const canHigher = (age >= 50 && yrs >= 15) || (age >= 55 && yrs >= 20);
-  const suggestedMulti = age >= 55 && yrs >= 20 ? 0.75 : age >= 50 && yrs >= 15 ? 0.6 : 0.5;
+  // Upper limit a labour court can award, in months of pay (§ 10 KSchG)
+  const courtMax = age >= 55 && yrs >= 20 ? 18 : age >= 50 && yrs >= 15 ? 15 : 12;
 
   return (
     <main className="min-h-screen" style={{ background: "#F5F3FF" }}>
@@ -60,6 +46,7 @@ export default function Abfindung() {
           <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>Abfindungsrechner</h1>
           <p style={{ fontSize: "14px", color: "#6B7280" }}>Estimate your severance pay (Abfindung) including the Fünftelregelung tax benefit.</p>
         </div>
+        <LastUpdated date="December 2026" source="§ 1a KSchG" sourceUrl="https://www.gesetze-im-internet.de/kschg/__1a.html" />
 
         {/* Input card */}
         <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "24px", marginBottom: "16px" }}>
@@ -86,17 +73,17 @@ export default function Abfindung() {
               <label style={{ fontSize: "12px", fontWeight: "600", color: "#374151", display: "block", marginBottom: "6px" }}>Multiplier (Faktor)</label>
               <select value={multiplier} onChange={(e) => setMultiplier(e.target.value)} style={{ width: "100%", border: "0.5px solid #C7D2FE", borderRadius: "8px", padding: "10px 12px", outline: "none", background: "white", fontSize: "14px", cursor: "pointer" }}>
                 <option value="0.5">0.5 — Standard (§ 1a KSchG)</option>
-                <option value="0.6">0.6 — Age ≥ 50 + 15 yrs</option>
-                <option value="0.75">0.75 — Age ≥ 55 + 20 yrs</option>
+                <option value="0.6">0.6 — Negotiated</option>
+                <option value="0.75">0.75 — Negotiated</option>
                 <option value="1.0">1.0 — Negotiated (1 month/year)</option>
                 <option value="1.5">1.5 — Negotiated (generous)</option>
               </select>
             </div>
           </div>
 
-          {canHigher && (
+          {gross > 0 && yrs > 0 && (
             <div style={{ background: "#ECFDF5", border: "0.5px solid #6EE7B7", borderRadius: "8px", padding: "10px 14px", fontSize: "12px", color: "#065F46" }}>
-              ✓ Based on your age and years, you may qualify for the higher <strong>{suggestedMulti}× multiplier</strong> under § 1a KSchG.
+              § 1a KSchG sets 0.5 months&apos; pay per year of service. If a labour court ends the contract, § 10 KSchG allows it to award up to <strong>{courtMax} months&apos; pay</strong> at your age and length of service.
             </div>
           )}
         </div>
@@ -110,7 +97,7 @@ export default function Abfindung() {
                 <div style={{ textAlign: "center" }}>
                   <div style={{ fontSize: "11px", color: "#6366F1", fontWeight: "600", marginBottom: "4px", textTransform: "uppercase" }}>Gross Abfindung</div>
                   <div style={{ fontSize: "30px", fontWeight: "700", color: "#374151" }}>{fmt(abfindung)} €</div>
-                  <div style={{ fontSize: "11px", color: "#9CA3AF", marginTop: "2px" }}>{fmt(multiplier)} × {fmt(gross)} × {yrs} yrs</div>
+                  <div style={{ fontSize: "11px", color: "#9CA3AF", marginTop: "2px" }}>{multiplier} × {fmt(gross)} × {yrs} yrs</div>
                 </div>
                 <div style={{ textAlign: "center", borderLeft: "1px solid #C7D2FE", borderRight: "1px solid #C7D2FE" }}>
                   <div style={{ fontSize: "11px", color: "#EF4444", fontWeight: "600", marginBottom: "4px", textTransform: "uppercase" }}>Tax (Fünftelreg.)</div>
@@ -148,12 +135,12 @@ export default function Abfindung() {
             <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "12px", padding: "16px 20px", marginBottom: "16px" }}>
               <div style={{ fontSize: "13px", fontWeight: "600", color: "#374151", marginBottom: "8px" }}>How Fünftelregelung works</div>
               <div style={{ fontSize: "12px", color: "#6B7280", lineHeight: "1.7" }}>
-                Instead of taxing the full severance in one year, the tax authority calculates: <strong>5 × (income tax on annual salary + 1/5 of Abfindung) − income tax on annual salary alone</strong>. This prevents you from jumping to the top tax bracket in a single year.
+                Instead of taxing the full severance in one year, the tax authority calculates: <strong>5 × (income tax on salary plus 1/5 of the Abfindung − income tax on salary alone)</strong>. This prevents you from jumping to the top tax bracket in a single year.
               </div>
             </div>
 
             <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "10px", padding: "12px 16px", fontSize: "11px", color: "#6B7280" }}>
-              ⚠️ Approximation only. Actual Abfindung depends on negotiation, company policy and Kündigungsschutzgesetz. Consult an Arbeitsrechtler or Steuerberater for binding figures. Social security contributions (Sozialabgaben) are generally not levied on Abfindung.
+              ⚠️ Approximation only, for a single person in Steuerklasse 1 with the 2026 income tax tariff. Church tax and solidarity surcharge are not included. Actual Abfindung depends on negotiation, company policy and Kündigungsschutzgesetz. Consult an Arbeitsrechtler or Steuerberater for binding figures. Social security contributions (Sozialabgaben) are generally not levied on Abfindung.
             </div>
           </>
         )}

@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
+import LastUpdated from "../../components/LastUpdated";
 
 const RATES = [
   {
@@ -13,14 +14,14 @@ const RATES = [
   {
     rate: 9,
     label: "9% — Laag tarief (Reduced)",
-    desc: "Food, non-alcoholic drinks, medicines, books, art, hotels",
-    examples: ["Groceries", "Medicines", "Books", "Hotels", "Hairdressing"],
+    desc: "Food, non-alcoholic drinks, medicines, books, hairdressing, campsites",
+    examples: ["Groceries", "Medicines", "Books", "Campsites", "Hairdressing"],
   },
   {
     rate: 0,
     label: "0% — Nultarief (Zero-rated)",
-    desc: "Exports, international transport, certain financial services",
-    examples: ["Export goods", "International shipping", "Newspapers (digital)"],
+    desc: "Exports and international transport",
+    examples: ["Export goods", "International shipping"],
   },
 ];
 
@@ -49,12 +50,13 @@ export default function NetherlandsBTW() {
       <Header breadcrumbs={[{ label: "Finance", href: "/finance" }, { label: "BTW Calculator Nederland" }]} />
       <div style={{ maxWidth: "680px", margin: "0 auto", padding: "32px 24px" }}>
         <div style={{ marginBottom: "20px" }}>
-          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>BTW Calculator Nederland 2025</h1>
+          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>BTW Calculator Nederland 2027</h1>
           <p style={{ fontSize: "14px", color: "#6B7280" }}>Dutch VAT calculator — bereken BTW bedrag, excl. en incl. BTW prijs.</p>
         </div>
+        <LastUpdated date="December 2026" source="Belastingdienst" sourceUrl="https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/tarieven_en_vrijstellingen/diensten_9_btw/" />
 
         <div style={introStyle}>
-          BTW (Belasting over de Toegevoegde Waarde) is the Dutch equivalent of VAT, charged on the supply of most goods and services in the Netherlands. The standard rate of 21% applies to most commercial transactions. The reduced rate of 9% applies to categories considered essential: food and non-alcoholic beverages, medicines, books and newspapers, art performances, hotel accommodation, and public transport. The zero rate applies to exports and intra-EU business transactions. The distinction between 9% and 21% is frequently misunderstood — restaurant food is taxed at 9% but the same food purchased as a luxury hamper may be taxed at 21%. This calculator handles both adding BTW to a net price and extracting the BTW component from a gross price, which is needed for expense reporting and invoicing verification.
+          BTW (Belasting over de Toegevoegde Waarde) is the Dutch equivalent of VAT, charged on the supply of most goods and services in the Netherlands. The standard rate of 21% applies to most commercial transactions. The reduced rate of 9% applies to categories considered essential: food and non-alcoholic beverages, medicines, books and newspapers, art performances, campsites, and public transport. Hotel stays and other short-term accommodation are taxed at 21%. The zero rate applies to exports and intra-EU business transactions. The distinction between 9% and 21% is frequently misunderstood — restaurant food is taxed at 9% but the same food purchased as a luxury hamper may be taxed at 21%. This calculator handles both adding BTW to a net price and extracting the BTW component from a gross price, which is needed for expense reporting and invoicing verification.
         </div>
 
         <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "24px", marginBottom: "16px" }}>

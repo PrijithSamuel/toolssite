@@ -2,28 +2,12 @@
 import { useState } from "react";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
+import LastUpdated from "../../components/LastUpdated";
+import { calcIncomeTax } from "../../lib/sriLankaTax";
 
 function fmt(n) { return Math.round(n).toLocaleString("en-LK"); }
 
-const APIT_BANDS = [
-  { from: 0, to: 100000, rate: 0 },
-  { from: 100000, to: 166667, rate: 0.06 },
-  { from: 166667, to: 250000, rate: 0.12 },
-  { from: 250000, to: 333333, rate: 0.18 },
-  { from: 333333, to: 416667, rate: 0.24 },
-  { from: 416667, to: 500000, rate: 0.30 },
-  { from: 500000, to: Infinity, rate: 0.36 },
-];
 
-function calcAPIT(taxableMonthly) {
-  let tax = 0;
-  for (const b of APIT_BANDS) {
-    if (taxableMonthly <= b.from) break;
-    const chunk = Math.min(taxableMonthly, b.to) - b.from;
-    tax += chunk * b.rate;
-  }
-  return Math.max(0, tax);
-}
 
 export default function SriLankaSalary() {
   const [basic, setBasic] = useState("150000");
@@ -34,8 +18,9 @@ export default function SriLankaSalary() {
   const gross = basicVal + allowVal;
 
   const empEPF = gross * 0.08;
-  const taxableIncome = gross - empEPF;
-  const apit = calcAPIT(taxableIncome);
+  // EPF is not deducted before tax
+  const annualTax = calcIncomeTax(gross * 12);
+  const apit = annualTax.tax / 12;
   const netSalary = gross - empEPF - apit;
 
   const empEPFEmployer = gross * 0.12;
@@ -44,16 +29,16 @@ export default function SriLankaSalary() {
 
   const effectiveRate = gross > 0 ? ((empEPF + apit) / gross * 100) : 0;
 
-  const apitBand = APIT_BANDS.find((b) => taxableIncome > b.from && taxableIncome <= b.to) || APIT_BANDS[0];
 
   return (
     <main className="min-h-screen" style={{ background: "#F5F3FF" }}>
       <Header breadcrumbs={[{ label: "Finance", href: "/finance" }, { label: "Sri Lanka Salary Calculator" }]} />
       <div style={{ maxWidth: "720px", margin: "0 auto", padding: "32px 24px" }}>
         <div style={{ marginBottom: "20px" }}>
-          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>Sri Lanka Salary Calculator 2025</h1>
+          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>Sri Lanka Salary Calculator 2026/27</h1>
           <p style={{ fontSize: "14px", color: "#6B7280" }}>Calculate EPF, ETF and APIT deductions — net take-home salary in LKR.</p>
         </div>
+        <LastUpdated date="December 2026" source="Inland Revenue Department" sourceUrl="https://www.ird.gov.lk/en/publications/SitePages/tax_chart_2526.aspx?menuid=1404" />
 
         <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "24px", marginBottom: "16px" }}>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
@@ -103,9 +88,9 @@ export default function SriLankaSalary() {
             <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", overflow: "hidden", marginBottom: "16px" }}>
               <div style={{ padding: "12px 20px", borderBottom: "0.5px solid #E0E7FF", fontSize: "13px", fontWeight: "700", color: "#374151", background: "#F8F9FF" }}>Employee Deductions</div>
               {[
-                { label: "Gross Salary (Bruto)", val: gross, color: "#1E1B4B", bold: true },
+                { label: "Gross Salary", val: gross, color: "#1E1B4B", bold: true },
                 { label: "Employee EPF (8% of gross)", val: -empEPF, color: "#6366F1" },
-                { label: `APIT (${(apitBand.rate * 100).toFixed(0)}% band — taxable Rs.${fmt(taxableIncome)})`, val: -apit, color: "#EF4444" },
+                { label: `APIT (${(annualTax.marginalRate * 100).toFixed(0)}% top rate, first Rs.150,000 a month tax free)`, val: -apit, color: "#EF4444" },
                 { label: "✓ Net Take-Home", val: netSalary, color: "#4F46E5", bold: true },
               ].map((r) => (
                 <div key={r.label} style={{ padding: "11px 20px", borderBottom: "0.5px solid #F3F4F6", display: "flex", justifyContent: "space-between", fontSize: "13px" }}>
@@ -152,7 +137,7 @@ export default function SriLankaSalary() {
             </div>
 
             <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "10px", padding: "12px 16px", fontSize: "11px", color: "#6B7280" }}>
-              ⚠️ Calculated using 2025 APIT rates and EPF/ETF rates. APIT is deducted at source by the employer and remitted to IRD. EPF/ETF contributions are remitted to the Employees&apos; Provident Fund and Trust Fund respectively.
+              ⚠️ Calculated with the income tax rates in force since 1 April 2025, for the tax year to 31 March 2027. Assumes a full year at this salary, and that EPF and ETF are due on basic salary and allowances; some allowances may be excluded. APIT is deducted at source by the employer and remitted to IRD. EPF/ETF contributions are remitted to the Employees&apos; Provident Fund and Trust Fund respectively.
             </div>
           </>
         )}

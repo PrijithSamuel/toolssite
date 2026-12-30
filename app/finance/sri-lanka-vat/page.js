@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
+import LastUpdated from "../../components/LastUpdated";
 
 const QUICK = [1000, 5000, 10000, 50000, 100000];
 const VAT_RATE = 0.18;
@@ -34,12 +35,13 @@ export default function SriLankaVAT() {
       <Header breadcrumbs={[{ label: "Finance", href: "/finance" }, { label: "VAT Calculator Sri Lanka" }]} />
       <div style={{ maxWidth: "680px", margin: "0 auto", padding: "32px 24px" }}>
         <div style={{ marginBottom: "20px" }}>
-          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>VAT Calculator Sri Lanka 2025</h1>
+          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>VAT Calculator Sri Lanka 2027</h1>
           <p style={{ fontSize: "14px", color: "#6B7280" }}>Calculate VAT at 18% (increased from 15% in 2024) — add or remove VAT in LKR.</p>
         </div>
+        <LastUpdated date="December 2026" source="Inland Revenue Department" sourceUrl="https://www.ird.gov.lk/en/type%20of%20taxes/sitepages/value%20added%20tax%20(vat).aspx?menuid=1202" />
 
         <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "10px", padding: "12px 16px", marginBottom: "16px", fontSize: "12px", color: "#374151" }}>
-          <strong>2025 Sri Lanka VAT:</strong> Standard rate is <strong>18%</strong> (increased from 15% in January 2024). Exports and essential food items are zero-rated.
+          <strong>Sri Lanka VAT:</strong> Standard rate is <strong>18%</strong> (increased from 15% in January 2024). Exports are zero-rated. Some goods and services are exempt.
         </div>
 
         <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "24px", marginBottom: "16px" }}>
@@ -133,9 +135,9 @@ export default function SriLankaVAT() {
               <div style={{ fontSize: "12px", fontWeight: "600", color: "#374151", marginBottom: "10px" }}>VAT Quick Reference</div>
               {[
                 { label: "Standard rate", rate: "18%", desc: "Most goods and services" },
-                { label: "Zero-rated (0%)", rate: "0%", desc: "Exports, essential food items, healthcare" },
+                { label: "Zero-rated (0%)", rate: "0%", desc: "Exports" },
                 { label: "SSCL", rate: "2.5%", desc: "Social Security Contribution Levy — on most supplies" },
-                { label: "VAT registration threshold", rate: "Rs.80M+", desc: "Annual turnover above Rs.80 million" },
+                { label: "VAT registration threshold", rate: "Rs.60M+", desc: "Turnover above Rs.60 million in 12 months or Rs.15 million in a quarter" },
               ].map((r) => (
                 <div key={r.label} style={{ display: "flex", justifyContent: "space-between", padding: "7px 0", borderBottom: "0.5px solid #F3F4F6", fontSize: "12px" }}>
                   <div>
@@ -148,7 +150,7 @@ export default function SriLankaVAT() {
             </div>
 
             <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "10px", padding: "12px 16px", fontSize: "11px", color: "#6B7280" }}>
-              ⚠️ VAT at 18% effective from January 2024 per the Value Added Tax (Amendment) Act. SSCL at 2.5% applies on most supplies. Verify applicability with a tax consultant or Inland Revenue Department (IRD).
+              ⚠️ VAT at 18% effective from January 2024 per the Value Added Tax (Amendment) Act. SSCL is shown at 2.5% of the price before VAT; the share of turnover it applies to depends on the type of business. Verify applicability with a tax consultant or Inland Revenue Department (IRD).
             </div>
           </>
         )}

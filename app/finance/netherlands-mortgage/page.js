@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
+import LastUpdated from "../../components/LastUpdated";
 
 function fmt(n) { return Math.round(n).toLocaleString("nl-NL"); }
 function fmtDec(n, d = 2) { return n.toLocaleString("nl-NL", { minimumFractionDigits: d, maximumFractionDigits: d }); }
@@ -13,8 +14,10 @@ function calcMonthly(principal, annualRate, years) {
   return principal * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
 }
 
-const NHG_LIMIT = 435000;
-const HYPOTHEEKRENTEAFTREK_RATE = 0.3697;
+// 2027 figures. Update every January.
+const NHG_LIMIT = 500000;
+const HYPOTHEEKRENTEAFTREK_RATE = 0.3802; // maximum
+const INVESTOR_TRANSFER_TAX = 0.07;
 
 export default function NetherlandsMortgage() {
   const [price, setPrice] = useState("350000");
@@ -32,15 +35,15 @@ export default function NetherlandsMortgage() {
   const depositPct = priceVal > 0 ? (depositVal / priceVal) * 100 : 0;
   const ltvPct = priceVal > 0 ? (mortgageAmount / priceVal) * 100 : 0;
 
-  const overdrachtsbelasting = priceVal * (buyerType === "owner" ? 0.02 : 0.104);
-  const nhgEligible = mortgageAmount <= NHG_LIMIT && buyerType === "owner";
+  const overdrachtsbelasting = priceVal * (buyerType === "owner" ? 0.02 : INVESTOR_TRANSFER_TAX);
+  const nhgEligible = priceVal <= NHG_LIMIT && buyerType === "owner";
 
   const monthlyPayment = mortgageAmount > 0 ? calcMonthly(mortgageAmount, rateVal, termVal) : 0;
   const totalRepaid = monthlyPayment * termVal * 12;
   const totalInterest = totalRepaid - mortgageAmount;
 
   const monthlyInterest = mortgageAmount * (rateVal / 100) / 12;
-  const monthlyTaxRelief = monthlyInterest * HYPOTHEEKRENTEAFTREK_RATE;
+  const monthlyTaxRelief = buyerType === "owner" ? monthlyInterest * HYPOTHEEKRENTEAFTREK_RATE : 0;
   const monthlyAfterRelief = monthlyPayment - monthlyTaxRelief;
 
   const totalCost = priceVal + overdrachtsbelasting;
@@ -50,9 +53,10 @@ export default function NetherlandsMortgage() {
       <Header breadcrumbs={[{ label: "Finance", href: "/finance" }, { label: "Hypotheek Calculator" }]} />
       <div style={{ maxWidth: "740px", margin: "0 auto", padding: "32px 24px" }}>
         <div style={{ marginBottom: "20px" }}>
-          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>Hypotheek Calculator Nederland 2025</h1>
+          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>Hypotheek Calculator Nederland 2027</h1>
           <p style={{ fontSize: "14px", color: "#6B7280" }}>Bereken je maandlast, hypotheekrenteaftrek en overdrachtsbelasting.</p>
         </div>
+        <LastUpdated date="December 2026 (2027 rates)" source="Rijksoverheid" sourceUrl="https://www.rijksoverheid.nl/themas/overheid-en-democratie/veranderingen-per-1-januari/veranderingen-vanaf-1-januari" />
 
         <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "24px", marginBottom: "16px" }}>
           <div style={{ marginBottom: "14px" }}>
@@ -60,7 +64,7 @@ export default function NetherlandsMortgage() {
             <div style={{ display: "flex", gap: "8px" }}>
               {[
                 { val: "owner", label: "Eigenaar-bewoner (2% overdracht)" },
-                { val: "investor", label: "Belegger / verhuur (10,4% overdracht)" },
+                { val: "investor", label: "Belegger / verhuur woning (7% overdracht)" },
               ].map(({ val, label }) => (
                 <button key={val} onClick={() => setBuyerType(val)} style={{ flex: 1, padding: "9px 10px", borderRadius: "8px", border: "0.5px solid #C7D2FE", background: buyerType === val ? "#4F46E5" : "white", color: buyerType === val ? "white" : "#374151", fontSize: "12px", cursor: "pointer", fontWeight: "500" }}>
                   {label}
@@ -105,7 +109,7 @@ export default function NetherlandsMortgage() {
                 <span style={{ fontSize: "20px" }}>🛡️</span>
                 <div>
                   <div style={{ fontSize: "13px", fontWeight: "700", color: "#065F46" }}>NHG eligible — Nationale Hypotheek Garantie</div>
-                  <div style={{ fontSize: "12px", color: "#065F46" }}>Mortgage ≤ €{fmt(NHG_LIMIT)} — you may qualify for NHG guarantee and a lower interest rate.</div>
+                  <div style={{ fontSize: "12px", color: "#065F46" }}>Home price ≤ €{fmt(NHG_LIMIT)} — you may qualify for NHG guarantee and a lower interest rate.</div>
                 </div>
               </div>
             )}
@@ -120,7 +124,7 @@ export default function NetherlandsMortgage() {
                 <div>
                   <div style={{ fontSize: "11px", color: "#4F46E5", fontWeight: "600", marginBottom: "4px", textTransform: "uppercase" }}>Netto maandlast (na aftrek)</div>
                   <div style={{ fontSize: "40px", fontWeight: "700", color: "#4F46E5" }}>€{fmt(monthlyAfterRelief)}</div>
-                  <div style={{ fontSize: "12px", color: "#9CA3AF" }}>after hypotheekrenteaftrek (36,97%)</div>
+                  <div style={{ fontSize: "12px", color: "#9CA3AF" }}>{buyerType === "owner" ? "first month, max. relief 38,02%" : "no interest relief for rental property"}</div>
                 </div>
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "10px" }}>
@@ -142,7 +146,7 @@ export default function NetherlandsMortgage() {
                 { label: "Hypotheekbedrag", val: `€${fmt(mortgageAmount)}` },
                 { label: `Totaal terugbetaald (${termVal} jaar)`, val: `€${fmt(totalRepaid)}` },
                 { label: "Totale rente betaald", val: `€${fmt(totalInterest)}`, color: "#EF4444" },
-                { label: `Overdrachtsbelasting (${buyerType === "owner" ? "2%" : "10,4%"})`, val: `€${fmt(overdrachtsbelasting)}`, color: "#F97316" },
+                { label: `Overdrachtsbelasting (${buyerType === "owner" ? "2%" : "7%"})`, val: `€${fmt(overdrachtsbelasting)}`, color: "#F97316" },
                 { label: "Totale aankoopkosten", val: `€${fmt(totalCost)}`, bold: true, color: "#4F46E5" },
               ].map((r) => (
                 <div key={r.label} style={{ padding: "11px 20px", borderBottom: "0.5px solid #F3F4F6", display: "flex", justifyContent: "space-between", fontSize: "13px" }}>
@@ -153,7 +157,7 @@ export default function NetherlandsMortgage() {
             </div>
 
             <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "10px", padding: "12px 16px", fontSize: "11px", color: "#6B7280" }}>
-              ⚠️ Indicatief. Hypotheekrenteaftrek is beperkt tot het tarief van de eerste schijf (36,97% in 2025). Consult een onafhankelijk hypotheekadviseur voor een persoonlijk advies.
+              ⚠️ Indicatief. De renteaftrek is maximaal 38,02% in 2027; bij een lager inkomen is het voordeel kleiner, en het neemt af als je minder rente betaalt. Het eigenwoningforfait is niet meegerekend. Kopers van 18 tot 35 jaar kunnen één keer een vrijstelling van overdrachtsbelasting krijgen voor een woning tot €615.000. Consult een onafhankelijk hypotheekadviseur voor een persoonlijk advies.
             </div>
           </>
         )}

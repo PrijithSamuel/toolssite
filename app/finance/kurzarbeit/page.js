@@ -2,24 +2,8 @@
 import { useState } from "react";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
-
-// Simplified net salary calculation
-function calcNet(annualGross) {
-  function est(zvE) {
-    if (zvE <= 11604) return 0;
-    if (zvE <= 17005) { const y = (zvE - 11604) / 10000; return (974.07 * y + 1400) * y; }
-    if (zvE <= 66760) { const z = (zvE - 17005) / 10000; return (206.43 * z + 2397) * z + 938.24; }
-    if (zvE <= 277825) return 0.42 * zvE - 10602.13;
-    return 0.45 * zvE - 18936.88;
-  }
-  const lst = Math.round(est(Math.max(0, annualGross - 1266)));
-  const soli = lst > 18130 ? Math.round(lst * 0.055) : 0;
-  const rv = Math.round(Math.min(annualGross, 90600) * 0.093);
-  const av = Math.round(Math.min(annualGross, 90600) * 0.013);
-  const kv = Math.round(Math.min(annualGross, 62100) * 0.0815);
-  const pv = Math.round(Math.min(annualGross, 62100) * 0.017);
-  return Math.max(0, annualGross - lst - soli - rv - av - kv - pv);
-}
+import LastUpdated from "../../components/LastUpdated";
+import { calcGermanNet, kurzarbeitNet } from "../../lib/germanyTax";
 
 function fmt(n) { return Math.round(n).toLocaleString("de-DE"); }
 
@@ -31,10 +15,12 @@ export default function Kurzarbeit() {
   const gross = parseFloat(grossM) || 0;
   const red = Math.min(100, Math.max(0, parseFloat(reduction) || 0)) / 100;
 
-  const normalNet = calcNet(gross * 12) / 12;
+  const netOf = (monthly) => calcGermanNet(monthly * 12, { childless: !hasChildren }).net / 12;
+  const normalNet = netOf(gross);
   const reducedGross = gross * (1 - red);
-  const reducedNet = calcNet(reducedGross * 12) / 12;
-  const netDiff = normalNet - reducedNet;
+  const reducedNet = netOf(reducedGross);
+  // The allowance is based on lump-sum net pay, not on your actual net pay
+  const netDiff = Math.max(0, kurzarbeitNet(gross) - kurzarbeitNet(reducedGross));
   const kugRate = hasChildren ? 0.67 : 0.60;
   const kug = netDiff * kugRate;
   const totalIncome = reducedNet + kug;
@@ -50,6 +36,7 @@ export default function Kurzarbeit() {
           <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>Kurzarbeitergeld-Rechner</h1>
           <p style={{ fontSize: "14px", color: "#6B7280" }}>Calculate your Kurzarbeitergeld (short-time work allowance) and compare with normal income.</p>
         </div>
+        <LastUpdated date="December 2026" source="§ 106 SGB III" sourceUrl="https://www.gesetze-im-internet.de/sgb_3/__106.html" />
 
         <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "24px", marginBottom: "16px" }}>
           <div style={{ marginBottom: "16px" }}>
@@ -120,7 +107,7 @@ export default function Kurzarbeit() {
         )}
 
         <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "10px", padding: "12px 16px", marginTop: "14px", fontSize: "11px", color: "#6B7280" }}>
-          ⚠️ Approximate values based on 2024 German tax law (Steuerklasse 1). Actual Kurzarbeitergeld amount is determined by the Bundesagentur für Arbeit. Consult your employer&apos;s HR department for exact figures.
+          ⚠️ Approximate values for Steuerklasse 1, using 2027 social insurance rates and the 2026 income tax tariff. The allowance is 60% or 67% of the difference in lump-sum net pay (§ 106 SGB III). Actual Kurzarbeitergeld amount is determined by the Bundesagentur für Arbeit. Consult your employer&apos;s HR department for exact figures.
         </div>
       </div>
       <Footer />

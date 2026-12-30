@@ -5,7 +5,7 @@ import Footer from "../../components/Footer";
 
 const RATES = [
   { rate: 19, label: "19% — Regelsteuersatz", desc: "Standard rate — most goods and services" },
-  { rate: 7, label: "7% — Ermäßigter Steuersatz", desc: "Reduced — food, books, public transport" },
+  { rate: 7, label: "7% — Ermäßigter Steuersatz", desc: "Reduced — food, restaurant meals (not drinks), books, public transport" },
   { rate: 0, label: "0% — Umsatzsteuerfrei", desc: "Exempt — medical, education, insurance" },
 ];
 
@@ -44,7 +44,7 @@ export default function Mehrwertsteuer() {
       <div style={{ maxWidth: "580px", margin: "0 auto", padding: "32px 24px" }}>
         <div style={{ marginBottom: "24px" }}>
           <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>Mehrwertsteuer-Rechner</h1>
-          <p style={{ fontSize: "14px", color: "#6B7280" }}>MwSt. berechnen 2025 — German VAT calculator, add or remove VAT instantly.</p>
+          <p style={{ fontSize: "14px", color: "#6B7280" }}>MwSt. berechnen 2027 — German VAT calculator, add or remove VAT instantly.</p>
         </div>
 
         {/* Mode toggle */}

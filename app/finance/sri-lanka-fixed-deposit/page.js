@@ -2,25 +2,17 @@
 import { useState } from "react";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
+import LastUpdated from "../../components/LastUpdated";
 
 function fmt(n) { return Math.round(n).toLocaleString("en-LK"); }
 function fmtDec(n, d = 2) { return n.toLocaleString("en-LK", { minimumFractionDigits: d, maximumFractionDigits: d }); }
 
-const BANK_RATES = [
-  { name: "Bank of Ceylon (BOC)", rate: 11.0 },
-  { name: "People's Bank", rate: 11.0 },
-  { name: "Commercial Bank", rate: 10.5 },
-  { name: "Hatton National Bank (HNB)", rate: 10.5 },
-  { name: "Sampath Bank", rate: 10.5 },
-  { name: "Seylan Bank", rate: 10.25 },
-  { name: "Nations Trust Bank (NTB)", rate: 10.0 },
-];
 
-const WHT_RATE = 0.05;
+const WHT_RATE = 0.10;
 
 export default function SriLankaFD() {
   const [principal, setPrincipal] = useState("500000");
-  const [rate, setRate] = useState("11");
+  const [rate, setRate] = useState("8");
   const [periodVal, setPeriodVal] = useState("12");
   const [periodUnit, setPeriodUnit] = useState("months");
   const [paymentType, setPaymentType] = useState("maturity");
@@ -64,9 +56,10 @@ export default function SriLankaFD() {
       <Header breadcrumbs={[{ label: "Finance", href: "/finance" }, { label: "Fixed Deposit Calculator Sri Lanka" }]} />
       <div style={{ maxWidth: "720px", margin: "0 auto", padding: "32px 24px" }}>
         <div style={{ marginBottom: "20px" }}>
-          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>Fixed Deposit Calculator Sri Lanka 2025</h1>
-          <p style={{ fontSize: "14px", color: "#6B7280" }}>Calculate FD interest, withholding tax (5%) and net maturity value in LKR.</p>
+          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>Fixed Deposit Calculator Sri Lanka 2027</h1>
+          <p style={{ fontSize: "14px", color: "#6B7280" }}>Calculate FD interest, withholding tax (10%) and net maturity value in LKR.</p>
         </div>
+        <LastUpdated date="December 2026" source="Inland Revenue Department" sourceUrl="https://www.ird.gov.lk/en/Lists/Latest%20News%20%20Notices/Attachments/666/PN_IT_2025-01_26032025_E.pdf" />
 
         <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "24px", marginBottom: "16px" }}>
           <div style={{ marginBottom: "16px" }}>
@@ -79,7 +72,7 @@ export default function SriLankaFD() {
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px", marginBottom: "16px" }}>
             <div>
-              <label style={{ fontSize: "12px", fontWeight: "600", color: "#374151", display: "block", marginBottom: "5px" }}>Interest Rate (% p.a.)</label>
+              <label style={{ fontSize: "12px", fontWeight: "600", color: "#374151", display: "block", marginBottom: "5px" }}>Interest Rate (% p.a.) — enter your bank&apos;s rate</label>
               <div style={{ position: "relative" }}>
                 <input type="number" step="0.25" value={rate} onChange={(e) => setRate(e.target.value)} style={{ width: "100%", border: "0.5px solid #C7D2FE", borderRadius: "8px", padding: "10px 30px 10px 12px", outline: "none", background: "white", fontSize: "16px", boxSizing: "border-box" }} />
                 <span style={{ position: "absolute", right: "12px", top: "50%", transform: "translateY(-50%)", color: "#6B7280" }}>%</span>
@@ -118,7 +111,7 @@ export default function SriLankaFD() {
                   <div style={{ fontSize: "28px", fontWeight: "700", color: "#374151" }}>Rs.{fmt(grossInterest)}</div>
                 </div>
                 <div style={{ textAlign: "center", borderLeft: "1px solid #C7D2FE", borderRight: "1px solid #C7D2FE" }}>
-                  <div style={{ fontSize: "11px", color: "#EF4444", fontWeight: "600", marginBottom: "4px", textTransform: "uppercase" }}>WHT (5%)</div>
+                  <div style={{ fontSize: "11px", color: "#EF4444", fontWeight: "600", marginBottom: "4px", textTransform: "uppercase" }}>WHT (10%)</div>
                   <div style={{ fontSize: "28px", fontWeight: "700", color: "#EF4444" }}>− Rs.{fmt(wht)}</div>
                 </div>
                 <div style={{ textAlign: "center" }}>
@@ -167,32 +160,8 @@ export default function SriLankaFD() {
               </div>
             </div>
 
-            {/* Bank comparison table */}
-            <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", overflow: "hidden", marginBottom: "16px" }}>
-              <div style={{ padding: "12px 20px", borderBottom: "0.5px solid #E0E7FF", fontSize: "13px", fontWeight: "600", color: "#374151" }}>
-                Bank FD Rate Comparison — Rs.{fmt(P)} for {periodVal} {periodUnit}
-              </div>
-              <div style={{ padding: "8px 20px", display: "grid", gridTemplateColumns: "1fr 80px 120px 120px", fontSize: "11px", fontWeight: "600", color: "#6B7280", background: "#F8F9FF", borderBottom: "0.5px solid #E0E7FF" }}>
-                <span>Bank</span><span style={{ textAlign: "center" }}>Rate</span><span style={{ textAlign: "right" }}>Gross Interest</span><span style={{ textAlign: "right" }}>Net (after WHT)</span>
-              </div>
-              {BANK_RATES.map((b) => {
-                const gi = P * (b.rate / 100) * years;
-                const ni = gi * (1 - WHT_RATE);
-                const isSelected = Math.abs(b.rate - parseFloat(rate)) < 0.01;
-                return (
-                  <div key={b.name} onClick={() => setRate(String(b.rate))} style={{ padding: "9px 20px", borderBottom: "0.5px solid #F3F4F6", display: "grid", gridTemplateColumns: "1fr 80px 120px 120px", fontSize: "12px", cursor: "pointer", background: isSelected ? "#F5F3FF" : "white" }}>
-                    <span style={{ color: isSelected ? "#4F46E5" : "#374151", fontWeight: isSelected ? "600" : "400" }}>{b.name}</span>
-                    <span style={{ textAlign: "center", color: "#374151", fontWeight: "500" }}>{b.rate}%</span>
-                    <span style={{ textAlign: "right", color: "#6B7280" }}>Rs.{fmt(gi)}</span>
-                    <span style={{ textAlign: "right", color: "#10B981", fontWeight: "500" }}>Rs.{fmt(ni)}</span>
-                  </div>
-                );
-              })}
-              <div style={{ padding: "8px 16px", fontSize: "11px", color: "#9CA3AF", background: "#F8F9FF" }}>Click any bank to use that rate. Rates are indicative — verify with bank before investing.</div>
-            </div>
-
             <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "10px", padding: "12px 16px", fontSize: "11px", color: "#6B7280" }}>
-              ⚠️ Withholding tax (WHT) of 5% is deducted at source on interest income. FD rates shown are approximate and change frequently. Confirm current rates directly with each bank.
+              ⚠️ Withholding tax (WHT, also called AIT) of 10% has been deducted from interest since 1 April 2025. If your total income is within the Rs.1,800,000 personal relief, you can give your bank a self-declaration to avoid it. The starting rate shown is only an example. Ask your bank for its current rate.
             </div>
           </>
         )}

@@ -2,25 +2,13 @@
 import { useState } from "react";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
+import LastUpdated from "../../components/LastUpdated";
+import { calcElterngeld, elterngeldRate } from "../../lib/germanyTax";
 
 
 
 function fmt(n) { return Math.round(n).toLocaleString("de-DE"); }
 function fmtDec(n) { return n.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-
-function calcElterngeld(netMonthly) {
-  const MIN = 300;
-  const MAX = 1800;
-  // 65-67% replacement rate
-  let rate = 0.67;
-  // Lower rate for high earners (>= 1200 net) tapers to 65%
-  if (netMonthly >= 1200) rate = 0.65;
-  // Higher rate for low earners (< 1000 net) rises to 100%
-  if (netMonthly < 1000) rate = Math.min(1.0, 0.67 + ((1000 - netMonthly) / 1000) * 0.133);
-
-  const raw = netMonthly * rate;
-  return Math.min(MAX, Math.max(MIN, raw));
-}
 
 export default function Elterngeld() {
   const [netInput, setNetInput] = useState("2500");
@@ -46,8 +34,9 @@ export default function Elterngeld() {
       <div style={{ maxWidth: "700px", margin: "0 auto", padding: "32px 24px" }}>
         <div style={{ marginBottom: "20px" }}>
           <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>Elterngeld-Rechner</h1>
-          <p style={{ fontSize: "14px", color: "#6B7280" }}>Calculate German parental allowance (Bundeselterngeld- und Elternzeitgesetz, BEEG 2024).</p>
+          <p style={{ fontSize: "14px", color: "#6B7280" }}>Calculate German parental allowance (Bundeselterngeld- und Elternzeitgesetz, BEEG).</p>
         </div>
+        <LastUpdated date="December 2026" source="§ 2 BEEG" sourceUrl="https://www.gesetze-im-internet.de/beeg/__2.html" />
 
         {/* Input card */}
         <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "24px", marginBottom: "16px" }}>
@@ -117,7 +106,7 @@ export default function Elterngeld() {
 
               {/* Rate info */}
               <div style={{ background: "white", borderRadius: "8px", padding: "12px 16px", fontSize: "12px", color: "#374151" }}>
-                Replacement rate: <strong>{net < 1000 ? "67–100%" : net >= 1200 ? "65%" : "67%"}</strong> of your net income
+                Replacement rate: <strong>{(elterngeldRate(net) * 100).toFixed(1)}%</strong> of your net income{net > 2770 && " (only the first 2,770 € count)"}
                 {eg === 300 && " (minimum Elterngeld)"}
                 {eg === 1800 && " (maximum Elterngeld)"}
               </div>
@@ -171,7 +160,7 @@ export default function Elterngeld() {
             </div>
 
             <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "10px", padding: "12px 16px", fontSize: "11px", color: "#6B7280" }}>
-              ⚠️ Estimate based on BEEG 2024. Actual Elterngeld depends on exact income calculation by the Elterngeldstelle (12 months before birth, excluding birth month). Apply at your local Jugendamt or Elterngeldstelle.
+              ⚠️ Estimate based on § 2 BEEG as in force in December 2026. A reform planned for 2027 is only a draft and is not included. Actual Elterngeld depends on exact income calculation by the Elterngeldstelle (12 months before birth, excluding birth month). Apply at your local Jugendamt or Elterngeldstelle.
             </div>
           </>
         )}

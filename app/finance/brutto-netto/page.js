@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
+import { calcGermanNet } from "../../lib/germanyTax";
 import FAQ from "../../components/FAQ";
 import LastUpdated from "../../components/LastUpdated";
 
@@ -21,51 +22,15 @@ const KLASSEN = [
   { k: 5, desc: "Married, lower earner" }, { k: 6, desc: "2nd job" },
 ];
 
-// German income tax formula 2024
-function est(zvE) {
-  if (zvE <= 11604) return 0;
-  if (zvE <= 17005) { const y = (zvE - 11604) / 10000; return (974.07 * y + 1400) * y; }
-  if (zvE <= 66760) { const z = (zvE - 17005) / 10000; return (206.43 * z + 2397) * z + 938.24; }
-  if (zvE <= 277825) return 0.42 * zvE - 10602.13;
-  return 0.45 * zvE - 18936.88;
-}
-
-function calcLohnsteuer(annual, klasse) {
-  const D = 1266; // standard deductions
-  switch (klasse) {
-    case 1: case 4: return Math.max(0, Math.round(est(Math.max(0, annual - D))));
-    case 2: return Math.max(0, Math.round(est(Math.max(0, annual - D - 4260))));
-    case 3: return Math.max(0, Math.round(2 * est(Math.max(0, annual / 2 - D / 2))));
-    case 5: return Math.max(0, Math.round(est(annual - D + 11604) - est(11604)));
-    case 6: return Math.max(0, Math.round(est(annual + 11604) - est(11604)));
-    default: return Math.max(0, Math.round(est(Math.max(0, annual - D))));
-  }
-}
-
 function calc(grossM, klasse, state, church, isPrivate, hasChildren, isOver23) {
   const G = grossM * 12;
-  const BBG_RV = 90600, BBG_KV = 62100;
-  const capRV = Math.min(G, BBG_RV), capKV = Math.min(G, BBG_KV);
-
-  const lst = calcLohnsteuer(G, klasse);
-  const soli = lst > 18130 ? Math.round(lst * 0.055) : 0;
-  const kirche = church ? Math.round(lst * getChurchRate(state)) : 0;
-
-  const rv = Math.round(capRV * 0.093);
-  const av = Math.round(capRV * 0.013);
-  const kv = isPrivate ? 0 : Math.round(capKV * 0.0815);
-  const pvRate = (!hasChildren && isOver23) ? 0.0205 : 0.017;
-  const pv = isPrivate ? 0 : Math.round(capKV * pvRate);
-
-  const totalDed = lst + soli + kirche + rv + av + kv + pv;
-  const netA = G - totalDed;
-
+  const r = calcGermanNet(G, {
+    klasse, childless: !hasChildren && isOver23, saxony: state === "Sachsen", isPrivate, churchRate: church ? getChurchRate(state) : 0,
+  });
+  const { lst, soli, church: kirche, pension: rv, unemployment: av, health: kv, nursing: pv, total: totalDed, net: netA } = r;
   // Employer side
-  const eRV = rv, eAV = av;
-  const eKV = isPrivate ? 0 : Math.round(capKV * 0.073);
-  const ePV = isPrivate ? 0 : Math.round(capKV * 0.017);
+  const eRV = rv, eAV = av, eKV = r.employerHealth, ePV = r.employerNursing;
   const totalEmployerCost = G + eRV + eAV + eKV + ePV;
-
   const m = (x) => Math.round(x / 12);
   return {
     grossA: G, grossM: grossM,
@@ -73,7 +38,7 @@ function calc(grossM, klasse, state, church, isPrivate, hasChildren, isOver23) {
     rv, rvM: m(rv), av, avM: m(av), kv, kvM: m(kv), pv, pvM: m(pv),
     totalDed, totalDedM: m(totalDed),
     netA, netM: m(netA),
-    eRV, eAV, eKV, ePV,
+    eRV, eAV, eKV, ePV, careRate: r.careRate, employerCareRate: r.employerCareRate,
     totalEmployerCost, totalEmployerCostM: m(totalEmployerCost),
   };
 }
@@ -82,10 +47,10 @@ function fmt(n) { return Math.round(n).toLocaleString("de-DE"); }
 
 const BRUTTO_NETTO_FAQS = [
   { q: "What is Steuerklasse 3 and who should use it?", a: "Steuerklasse 3 (Tax Class 3) is for married employees whose spouse earns significantly less or does not work. It provides the lowest income tax withholding, maximising monthly take-home pay. However the couple is assessed jointly at year-end and the total household tax liability is the same as other classes — only the monthly withholding differs." },
-  { q: "What is the Solidaritätszuschlag (solidarity surcharge)?", a: "The Soli was largely abolished in 2021. It now only applies to individuals with annual income tax exceeding approximately €18,130 (roughly €96,000+ annual salary). High earners still pay 5.5% of their income tax as Soli." },
+  { q: "What is the Solidaritätszuschlag (solidarity surcharge)?", a: "The Soli was largely abolished in 2021. It only applies when annual income tax exceeds €20,350 (€40,700 in Steuerklasse 3 or for couples assessed jointly). Above that it is phased in, up to the full 5.5% of income tax." },
   { q: "How much is Kirchensteuer (church tax) in Germany?", a: "Church tax is 8% of income tax in Bavaria and Baden-Württemberg, and 9% in all other German states. It applies only to registered members of a recognised church. You can leave the church (Kirchenaustritt) at your local Standesamt to stop paying it." },
-  { q: "What is the difference between gesetzliche and private Krankenversicherung?", a: "Gesetzliche Krankenversicherung (GKV) is statutory public health insurance. The contribution is approximately 14.6% plus an average additional contribution of 1.7%, split equally between employee and employer. Private Krankenversicherung (PKV) is optional for those earning above the Versicherungspflichtgrenze (~€69,300 in 2025) and offers different coverage at fixed monthly premiums not based on income." },
-  { q: "When does nursing care insurance (Pflegeversicherung) cost more?", a: "Employees without children aged 23 or over pay an additional 0.6% surcharge on nursing care insurance. The standard rate is 1.7% but those with no children pay 2.2%. Having a child removes this surcharge from the birth of the first child." },
+  { q: "What is the difference between gesetzliche and private Krankenversicherung?", a: "Gesetzliche Krankenversicherung (GKV) is statutory public health insurance. The contribution is 14.6% plus an additional contribution set by each fund (2.9% on average for 2027), split equally between employee and employer. Private Krankenversicherung (PKV) is optional for those earning above the Versicherungspflichtgrenze (€84,150 in 2027) and offers different coverage at fixed monthly premiums not based on income." },
+  { q: "When does nursing care insurance (Pflegeversicherung) cost more?", a: "Employees without children aged 23 or over pay a surcharge of 0.9 percentage points on nursing care insurance from January 2027 (0.6 before). The standard employee share is 1.8%, so they pay 2.7%. In Saxony the shares are 2.3% and 3.2%. Having a child removes this surcharge from the birth of the first child." },
 ];
 
 export default function BruttoNetto() {
@@ -108,8 +73,8 @@ export default function BruttoNetto() {
     { label: "Kirchensteuer", a: res.kirche, m: res.kircheM, color: "#F59E0B", hidden: !church },
     { label: "Rentenversicherung (9,3%)", a: res.rv, m: res.rvM, color: "#6366F1" },
     { label: "Arbeitslosenversicherung (1,3%)", a: res.av, m: res.avM, color: "#8B5CF6" },
-    { label: `Krankenversicherung (8,15%)${isPrivate ? " — privat versichert" : ""}`, a: res.kv, m: res.kvM, color: "#0284C7", hidden: isPrivate },
-    { label: `Pflegeversicherung (${!hasChildren && isOver23 ? "2,05" : "1,7"}%)`, a: res.pv, m: res.pvM, color: "#0891B2", hidden: isPrivate },
+    { label: `Krankenversicherung (8,75%)${isPrivate ? " — privat versichert" : ""}`, a: res.kv, m: res.kvM, color: "#0284C7", hidden: isPrivate },
+    { label: `Pflegeversicherung (${(res.careRate * 100).toFixed(1).replace(".", ",")}%)`, a: res.pv, m: res.pvM, color: "#0891B2", hidden: isPrivate },
   ].filter((r) => !r.hidden) : [];
 
   const netPct = res ? ((res.netM / res.grossM) * 100).toFixed(1) : 0;
@@ -119,14 +84,14 @@ export default function BruttoNetto() {
       <Header breadcrumbs={[{ label: "Finance", href: "/finance" }, { label: "Brutto-Netto-Rechner" }]} />
       <div style={{ maxWidth: "740px", margin: "0 auto", padding: "32px 24px" }}>
         <div style={{ marginBottom: "20px" }}>
-          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>Brutto-Netto-Rechner 2025</h1>
+          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>Brutto-Netto-Rechner 2027</h1>
           <p style={{ fontSize: "14px", color: "#6B7280" }}>Berechne dein Nettogehalt — German salary calculator with all deductions.</p>
         </div>
 
-        <LastUpdated date="January 2025" source="Bundesfinanzministerium" sourceUrl="https://www.bundesfinanzministerium.de" />
+        <LastUpdated date="December 2026 (2027 social insurance, 2026 tax tariff)" source="§ 32a EStG" sourceUrl="https://www.gesetze-im-internet.de/estg/__32a.html" />
 
         <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "20px", marginBottom: "20px", fontSize: "14px", color: "#4B5563", lineHeight: "1.8" }}>
-          Germany&apos;s payroll deductions are among the most complex in Europe — your net salary (Nettolohn) can be as little as 55-65% of your gross salary (Bruttogehalt) depending on your tax class, state, and insurance choices. The six Steuerklassen (tax classes) determine your income tax withholding: single employees use Class 1, married couples typically split between Class 3 (higher earner) and Class 5 (lower earner) or both use Class 4. Social contributions — pension (9.3%), unemployment (1.3%), health insurance (~9%), and nursing care (1.7-2.2%) — apply to all employees regardless of tax class. This calculator applies 2025 rates for all German states.
+          Germany&apos;s payroll deductions are among the most complex in Europe — your net salary (Nettolohn) can be as little as 55-65% of your gross salary (Bruttogehalt) depending on your tax class, state, and insurance choices. The six Steuerklassen (tax classes) determine your income tax withholding: single employees use Class 1, married couples typically split between Class 3 (higher earner) and Class 5 (lower earner) or both use Class 4. Social contributions — pension (9.3%), unemployment (1.3%), health insurance (~9%), and nursing care (1.8-3.2%) — apply to all employees regardless of tax class. This calculator uses the 2027 social insurance rates. For income tax it uses the 2026 tariff, because the planned 2027 tax reform is not law yet and employers must start 2027 with the 2026 tables.
         </div>
 
         {/* Input card */}
@@ -273,8 +238,8 @@ export default function BruttoNetto() {
                 {[
                   { label: "RV (9,3%)", val: res.eRV },
                   { label: "AV (1,3%)", val: res.eAV },
-                  { label: "KV (7,3%)", val: isPrivate ? 0 : res.eKV },
-                  { label: "PV (1,7%)", val: isPrivate ? 0 : res.ePV },
+                  { label: "KV (8,75%)", val: isPrivate ? 0 : res.eKV },
+                  { label: `PV (${(res.employerCareRate * 100).toFixed(1).replace(".", ",")}%)`, val: isPrivate ? 0 : res.ePV },
                 ].map((e) => (
                   <div key={e.label} style={{ textAlign: "center", background: "#F8F9FF", borderRadius: "8px", padding: "10px" }}>
                     <div style={{ fontSize: "11px", color: "#9CA3AF" }}>{e.label}</div>
@@ -289,7 +254,7 @@ export default function BruttoNetto() {
             </div>
 
             <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "10px", padding: "12px 16px", fontSize: "11px", color: "#6B7280" }}>
-              ⚠️ Approximate calculation based on 2024 German tax law. Does not account for individual deductions, tax allowances, private health insurance premiums, or employer-specific bonuses. Consult a Steuerberater for exact figures.
+              ⚠️ Approximate calculation: 2027 social insurance rates with the average additional health contribution (2.9%), and the 2026 income tax tariff. With private insurance, your premium and the employer&apos;s subsidy are not included. The care insurance discount for two or more children is not included. Does not account for individual deductions, tax allowances, private health insurance premiums, or employer-specific bonuses. Consult a Steuerberater for exact figures.
             </div>
           </>
         )}

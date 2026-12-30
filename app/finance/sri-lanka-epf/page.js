@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
+import LastUpdated from "../../components/LastUpdated";
 
 function fmt(n) { return Math.round(n).toLocaleString("en-LK"); }
 function fmtDec(n, d = 1) { return n.toLocaleString("en-LK", { minimumFractionDigits: d, maximumFractionDigits: d }); }
@@ -9,8 +10,6 @@ function fmtDec(n, d = 1) { return n.toLocaleString("en-LK", { minimumFractionDi
 const EPF_RATE = 0.08;
 const EMPLOYER_EPF_RATE = 0.12;
 const ETF_RATE = 0.03;
-const EPF_INTEREST = 0.08;
-const ETF_INTEREST = 0.04;
 
 function projectBalance(monthlyContrib, years, annualRate) {
   const monthlyRate = annualRate / 12;
@@ -24,11 +23,15 @@ export default function SriLankaEPF() {
   const [retirementAge, setRetirementAge] = useState("55");
   const [salary, setSalary] = useState("150000");
   const [incrementPct, setIncrementPct] = useState("10");
+  const [epfRate, setEpfRate] = useState("8");
+  const [etfRate, setEtfRate] = useState("4");
 
   const age = parseInt(currentAge) || 30;
   const retAge = parseInt(retirementAge) || 55;
   const sal = parseFloat(salary) || 0;
   const incr = (parseFloat(incrementPct) || 0) / 100;
+  const epfInterest = (parseFloat(epfRate) || 0) / 100;
+  const etfInterest = (parseFloat(etfRate) || 0) / 100;
   const yearsToRetire = Math.max(0, retAge - age);
 
   // Build year-by-year table
@@ -46,8 +49,8 @@ export default function SriLankaEPF() {
     const emplrAnnual = annualSalary * EMPLOYER_EPF_RATE;
     const etfAnnual = annualSalary * ETF_RATE;
 
-    epfBalance = (epfBalance + empAnnual + emplrAnnual) * (1 + EPF_INTEREST);
-    etfBalance = (etfBalance + etfAnnual) * (1 + ETF_INTEREST);
+    epfBalance = (epfBalance + empAnnual + emplrAnnual) * (1 + epfInterest);
+    etfBalance = (etfBalance + etfAnnual) * (1 + etfInterest);
     totalEmpContrib += empAnnual;
     totalEmployerContrib += emplrAnnual;
     totalEtf += etfAnnual;
@@ -69,9 +72,10 @@ export default function SriLankaEPF() {
       <Header breadcrumbs={[{ label: "Finance", href: "/finance" }, { label: "EPF ETF Retirement Calculator" }]} />
       <div style={{ maxWidth: "720px", margin: "0 auto", padding: "32px 24px" }}>
         <div style={{ marginBottom: "20px" }}>
-          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>EPF ETF Retirement Calculator Sri Lanka 2025</h1>
-          <p style={{ fontSize: "14px", color: "#6B7280" }}>Project your EPF and ETF retirement savings with compound interest (8% EPF, 4% ETF).</p>
+          <h1 style={{ fontSize: "26px", fontWeight: "600", color: "#1E1B4B", marginBottom: "4px" }}>EPF ETF Retirement Calculator Sri Lanka 2027</h1>
+          <p style={{ fontSize: "14px", color: "#6B7280" }}>Project your EPF and ETF retirement savings with compound interest, using interest rates you choose.</p>
         </div>
+        <LastUpdated date="December 2026" source="EPF Department" sourceUrl="https://epf.lk/?page_id=239" />
 
         <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "24px", marginBottom: "16px" }}>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px", marginBottom: "14px" }}>
@@ -100,6 +104,16 @@ export default function SriLankaEPF() {
               </div>
             </div>
           </div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px", marginTop: "14px" }}>
+            <div>
+              <label style={{ fontSize: "12px", fontWeight: "600", color: "#374151", display: "block", marginBottom: "6px" }}>Assumed EPF interest (% a year)</label>
+              <input type="number" min="0" step="0.25" value={epfRate} onChange={(e) => setEpfRate(e.target.value)} style={{ width: "100%", border: "0.5px solid #C7D2FE", borderRadius: "8px", padding: "10px 12px", outline: "none", background: "white", fontSize: "16px", boxSizing: "border-box" }} />
+            </div>
+            <div>
+              <label style={{ fontSize: "12px", fontWeight: "600", color: "#374151", display: "block", marginBottom: "6px" }}>Assumed ETF interest (% a year)</label>
+              <input type="number" min="0" step="0.25" value={etfRate} onChange={(e) => setEtfRate(e.target.value)} style={{ width: "100%", border: "0.5px solid #C7D2FE", borderRadius: "8px", padding: "10px 12px", outline: "none", background: "white", fontSize: "16px", boxSizing: "border-box" }} />
+            </div>
+          </div>
         </div>
 
         {sal > 0 && yearsToRetire > 0 && (
@@ -109,19 +123,19 @@ export default function SriLankaEPF() {
                 <div>
                   <div style={{ fontSize: "11px", color: "#6366F1", fontWeight: "600", marginBottom: "4px", textTransform: "uppercase" }}>Total EPF at Retirement</div>
                   <div style={{ fontSize: "30px", fontWeight: "700", color: "#4F46E5" }}>Rs.{fmt(epfBalance)}</div>
-                  <div style={{ fontSize: "11px", color: "#9CA3AF" }}>{yearsToRetire} years at 8% p.a.</div>
+                  <div style={{ fontSize: "11px", color: "#9CA3AF" }}>{yearsToRetire} years at {epfRate || 0}% p.a.</div>
                 </div>
                 <div>
                   <div style={{ fontSize: "11px", color: "#6366F1", fontWeight: "600", marginBottom: "4px", textTransform: "uppercase" }}>Total ETF at Retirement</div>
                   <div style={{ fontSize: "30px", fontWeight: "700", color: "#6366F1" }}>Rs.{fmt(etfBalance)}</div>
-                  <div style={{ fontSize: "11px", color: "#9CA3AF" }}>{yearsToRetire} years at 4% p.a.</div>
+                  <div style={{ fontSize: "11px", color: "#9CA3AF" }}>{yearsToRetire} years at {etfRate || 0}% p.a.</div>
                 </div>
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "10px" }}>
                 {[
                   { label: "Total Fund (EPF + ETF)", val: `Rs.${fmt(totalFund)}`, color: "#4F46E5" },
                   { label: "Interest earned", val: `Rs.${fmt(totalInterest)}`, color: "#10B981" },
-                  { label: "Monthly pension (20yr)", val: `Rs.${fmt(monthlyPension)}`, color: "#374151" },
+                  { label: "Per month if spread over 20 years", val: `Rs.${fmt(monthlyPension)}`, color: "#374151" },
                 ].map((i) => (
                   <div key={i.label} style={{ background: "white", borderRadius: "8px", padding: "12px", textAlign: "center" }}>
                     <div style={{ fontSize: "10px", color: "#9CA3AF" }}>{i.label}</div>
@@ -167,7 +181,7 @@ export default function SriLankaEPF() {
             )}
 
             <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "10px", padding: "12px 16px", fontSize: "11px", color: "#6B7280" }}>
-              ⚠️ Projection based on 8% EPF interest rate (historical rate — actual declared by EPF Board annually) and 4% ETF. Salary increment compounded annually. Actual fund value may differ.
+              ⚠️ Projection based on the interest rates you enter, not a forecast. The rates are declared each year and change: the EPF declared 11% for 2024 and 10.75% for 2025. EPF and ETF are paid as a lump sum, not as a pension. Salary increment compounded annually. Actual fund value may differ.
             </div>
           </>
         )}

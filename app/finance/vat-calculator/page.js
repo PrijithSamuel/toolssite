@@ -6,8 +6,8 @@ import Footer from "../../components/Footer";
 const VAT_RATES = [
   { rate: 20, label: "20% — Taux normal", desc: "Most goods and services" },
   { rate: 10, label: "10% — Taux intermédiaire", desc: "Restaurants, housing repairs, transport" },
-  { rate: 5.5, label: "5.5% — Taux réduit", desc: "Food, books, energy, subscriptions" },
-  { rate: 2.1, label: "2.1% — Taux super-réduit", desc: "Medication, press" },
+  { rate: 5.5, label: "5.5% — Taux réduit", desc: "Food, books" },
+  { rate: 2.1, label: "2.1% — Taux super-réduit", desc: "Reimbursed medicines, press" },
 ];
 
 function fmt(n) {
