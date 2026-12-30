@@ -167,7 +167,7 @@ const tools = [
   { name: "HRA Calculator India", description: "HRA exemption under Section 10(13A) — metro/non-metro, tax saving India", href: "/finance/india-hra", category: "Finance", icon: "🏠", badge: "New" },
   { name: "PPF Calculator India", description: "Public Provident Fund at 7.1% p.a. — EEE tax status, 80C benefit India", href: "/finance/india-ppf", category: "Finance", icon: "🏦", badge: "New" },
   { name: "EPF Calculator India", description: "Employee Provident Fund at 8.25% — retirement corpus with salary increment India", href: "/finance/india-epf", category: "Finance", icon: "💼", badge: "New" },
-  { name: "Gratuity Calculator India", description: "Gratuity under Payment of Gratuity Act — tax exempt up to ₹20 Lakhs India", href: "/finance/india-gratuity", category: "Finance", icon: "📋", badge: "New" },
+  { name: "Gratuity Calculator India", description: "Gratuity under the Labour Codes, with the 50% wage rule — tax exempt up to ₹20 lakh India", href: "/finance/india-gratuity", category: "Finance", icon: "📋", badge: "New" },
   { name: "FD Calculator India", description: "Fixed Deposit returns with TDS (10%/20%) and compounding options India", href: "/finance/india-fd", category: "Finance", icon: "🏧", badge: "New" },
   { name: "Home Loan EMI Calculator India", description: "Home loan EMI, total interest, amortisation schedule and prepayment savings India", href: "/finance/india-home-loan", category: "Finance", icon: "🏗️", badge: "New" },
   { name: "CTC to In-Hand Salary Calculator India", description: "Convert CTC to monthly take-home — EPF, Professional Tax, Income Tax FY 2026-27", href: "/finance/india-ctc", category: "Finance", icon: "💰", badge: "New" },

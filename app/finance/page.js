@@ -52,7 +52,7 @@ const tools = [
   { name: "HRA Calculator India 🇮🇳", description: "HRA exemption — minimum of 3 conditions, tax saving at your slab", href: "/finance/india-hra", icon: "🏠" },
   { name: "PPF Calculator India 🇮🇳", description: "Public Provident Fund — 7.1% p.a., EEE status, 80C tax benefit", href: "/finance/india-ppf", icon: "🏦" },
   { name: "EPF Calculator India 🇮🇳", description: "Employee Provident Fund — 8.25% interest, retirement corpus projection", href: "/finance/india-epf", icon: "💼" },
-  { name: "Gratuity Calculator India 🇮🇳", description: "Gratuity under Payment of Gratuity Act — tax exempt up to ₹20 Lakhs", href: "/finance/india-gratuity", icon: "📋" },
+  { name: "Gratuity Calculator India 🇮🇳", description: "Gratuity under the Labour Codes, with the 50% wage rule — tax exempt up to ₹20 lakh", href: "/finance/india-gratuity", icon: "📋" },
   { name: "FD Calculator India 🇮🇳", description: "Fixed Deposit returns with TDS (10%) and compounding options", href: "/finance/india-fd", icon: "🏧" },
   { name: "Home Loan EMI Calculator India 🇮🇳", description: "EMI, total interest, amortisation and prepayment savings", href: "/finance/india-home-loan", icon: "🏗️" },
   { name: "CTC to In-Hand Salary Calculator 🇮🇳", description: "Convert CTC offer to monthly take-home — EPF, Professional Tax, Income Tax", href: "/finance/india-ctc", icon: "💰" },
