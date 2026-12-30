@@ -107,7 +107,6 @@ export default function sitemap() {
     "/finance/canada-hst-reverse",
     "/finance/sri-lanka-salary",
     "/finance/sri-lanka-epf",
-    "/finance/sri-lanka-vehicle",
     "/finance/sri-lanka-income-tax",
     "/finance/sri-lanka-stamp-duty",
     "/finance/sri-lanka-fixed-deposit",

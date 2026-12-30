@@ -248,7 +248,7 @@ export default function Home() {
             { icon:"🌍", title:"Built for Every Country", body:"Specialised financial calculators serve users across 9 countries. From India's income tax old vs new regime comparison to Germany's Brutto-Netto salary calculator covering all 6 Steuerklassen — each tool uses accurate, locally relevant rates and rules." },
             { icon:"📱", title:"Works on Any Device", body:"All tools are fully responsive and optimised for mobile, tablet, and desktop. Whether calculating EMI on a phone during your commute or merging PDFs on a work laptop, QuikToolkit adapts automatically with no app download required." },
             { icon:"🆓", title:"Always Free, No Limits", body:"There are no daily usage limits, no file size paywalls, and no premium tiers. Every tool is free for unlimited use. QuikToolkit is supported by non-intrusive advertising so users never hit a paywall mid-task." },
-            { icon:"🔄", title:"Regularly Updated", body:"Financial calculators are updated annually when governments announce new tax rates. India's income tax calculator reflects Budget 2025 changes, and all country-specific tools are refreshed each year to provide accurate, current results." }
+            { icon:"🔄", title:"Regularly Updated", body:"We review our tax calculators when governments announce new rates. India's income tax calculator uses FY 2026-27 rates. Check the date and notes on each tool before you rely on a result." }
           ].map((item, i) => (
             <div key={i} style={{ background:"white", border:"0.5px solid #E0E7FF", borderRadius:"12px", padding:"20px" }} className="cat-card">
               <div style={{ fontSize:"28px", marginBottom:"10px" }} aria-hidden="true">{item.icon}</div>
