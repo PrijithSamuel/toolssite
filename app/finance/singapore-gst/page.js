@@ -6,6 +6,13 @@ import Footer from "../../components/Footer";
 const GST_RATE = 0.09;
 const QUICK = [10, 50, 100, 500, 1000, 5000];
 
+const card = { background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "24px", marginTop: "24px" };
+const h2 = { fontSize: "18px", fontWeight: "600", color: "#1E1B4B", marginBottom: "10px" };
+const h3 = { fontSize: "15px", fontWeight: "600", color: "#1E1B4B", margin: "18px 0 8px" };
+const text = { fontSize: "14px", color: "#4B5563", lineHeight: "1.75", marginBottom: "10px" };
+const small = { fontSize: "12px", color: "#6B7280", lineHeight: "1.7", margin: "10px 0 0" };
+const link = { color: "#4F46E5", textDecoration: "underline" };
+
 export default function SingaporeGST() {
   const [amount, setAmount] = useState("100");
   const [mode, setMode] = useState("add");
@@ -55,7 +62,7 @@ export default function SingaporeGST() {
                 style={{ width: "100%", border: "0.5px solid #C7D2FE", borderRadius: "8px", padding: "14px 14px 14px 44px", outline: "none", background: "white", fontSize: "28px", fontWeight: "700", boxSizing: "border-box" }}
               />
             </div>
-            <div style={{ display: "flex", gap: "6px", marginTop: "8px" }}>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginTop: "8px" }}>
               {QUICK.map((q) => (
                 <button key={q} onClick={() => setAmount(String(q))} style={{ padding: "5px 10px", borderRadius: "6px", border: "0.5px solid #C7D2FE", background: "white", color: "#374151", fontSize: "11px", cursor: "pointer" }}>
                   S${fmtInt(q)}
@@ -68,7 +75,7 @@ export default function SingaporeGST() {
         {val > 0 && (
           <>
             <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "12px", padding: "28px 24px", marginBottom: "16px" }}>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1px 1fr 1px 1fr" }}>
+              <div className="grid gap-3 sm:gap-0 grid-cols-1 sm:grid-cols-[1fr_1px_1fr_1px_1fr]">
                 {[
                   { label: "Before GST", value: `S$${fmt(net)}`, color: "#374151", sub: "Excl. GST" },
                   null,
@@ -94,7 +101,7 @@ export default function SingaporeGST() {
 
             <div style={{ background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "16px 20px", marginBottom: "16px" }}>
               <div style={{ fontSize: "12px", fontWeight: "600", color: "#374151", marginBottom: "10px" }}>Quick reference — same S${fmtInt(val)} at historic GST rates</div>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "8px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(110px, 1fr))", gap: "8px" }}>
                 {[{ rate: 7, label: "7% (pre-2023)" }, { rate: 8, label: "8% (2023)" }, { rate: 9, label: "9% (2024–)" }].map((r) => {
                   const n = mode === "add" ? val : val / (1 + r.rate / 100);
                   const t = mode === "add" ? val * r.rate / 100 : val - n;
@@ -111,10 +118,35 @@ export default function SingaporeGST() {
             </div>
 
             <div style={{ background: "#EEF2FF", border: "0.5px solid #C7D2FE", borderRadius: "10px", padding: "12px 16px", fontSize: "11px", color: "#6B7280" }}>
-              💡 <strong>Tourist GST Refund:</strong> Overseas visitors can claim GST refund on purchases S$100 and above (per receipt) at participating retailers via the Electronic Tourist Refund Scheme (eTRS) at Changi Airport.
+              💡 <strong>Tourist GST Refund:</strong> Overseas visitors can claim GST refund when they spend at least S$100 (including GST) at a participating shop, using up to 3 same-day receipts from that shop. Claims are made through the Electronic Tourist Refund Scheme (eTRS) at Changi or Seletar Airport. Other conditions apply.
             </div>
           </>
         )}
+
+        <section style={card}>
+          <h2 style={h2}>How to add and remove 9% GST</h2>
+
+          <h3 style={h3}>Adding GST: a S$250 quote</h3>
+          <p style={text}>Multiply the price by 9%, then add the result.</p>
+          <p style={text}>S$250 × 9% = <strong>S$22.50 GST</strong><br />S$250 + S$22.50 = <strong>S$272.50 to pay</strong></p>
+
+          <h3 style={h3}>Removing GST: a S$218 receipt</h3>
+          <p style={text}>Divide the total by 1.09 to get the price before GST. The difference is the GST.</p>
+          <p style={text}>S$218 ÷ 1.09 = <strong>S$200 before GST</strong><br />S$218 − S$200 = <strong>S$18 GST</strong></p>
+          <p style={text}>Don&apos;t take 9% off the total. 9% of S$218 is S$19.62, which is too much, because GST was charged on S$200 and not on S$218. To find only the GST, multiply the total by 9/109.</p>
+
+          <h3 style={h3}>When the numbers don&apos;t come out even: S$50 including GST</h3>
+          <p style={text}>S$50 ÷ 1.09 = <strong>S$45.87 before GST</strong>, so the GST is <strong>S$4.13</strong>.</p>
+
+          <h3 style={h3}>Restaurant bill with service charge: S$100 of food</h3>
+          <p style={text}>GST is charged on the food and the service charge together. With a 10% service charge, enter S$110 in the calculator.</p>
+          <p style={text}>S$110 × 9% = <strong>S$9.90 GST</strong><br />S$110 + S$9.90 = <strong>S$119.90 to pay</strong></p>
+          <p style={small}>
+            Sources:{" "}
+            <a style={link} href="https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/basics-of-gst/current-gst-rates" target="_blank" rel="noopener noreferrer">current GST rate (IRAS)</a>,{" "}
+            <a style={link} href="https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/basics-of-gst/invoicing-price-display-and-record-keeping/displaying-and-quoting-prices" target="_blank" rel="noopener noreferrer">9/109 and service charge examples (IRAS)</a>.
+          </p>
+        </section>
       </div>
       <Footer />
     </main>

@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
+import FAQ from "../../components/FAQ";
 
 function fmt(n) { return Math.round(n).toLocaleString("en-IN"); }
 function fmtDec(n, d = 1) { return n.toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d }); }
@@ -28,6 +29,40 @@ function calcNewTax(grossIncome) {
   tax = Math.max(0, tax - rebate);
   return Math.round(tax * 1.04);
 }
+
+const card = { background: "white", border: "0.5px solid #E0E7FF", borderRadius: "12px", padding: "24px", marginTop: "24px" };
+const h2 = { fontSize: "18px", fontWeight: "600", color: "#1E1B4B", marginBottom: "10px" };
+const h3 = { fontSize: "15px", fontWeight: "600", color: "#1E1B4B", margin: "18px 0 8px" };
+const text = { fontSize: "14px", color: "#4B5563", lineHeight: "1.75", marginBottom: "10px" };
+const small = { fontSize: "12px", color: "#6B7280", lineHeight: "1.7", margin: "10px 0 0" };
+const link = { color: "#4F46E5", textDecoration: "underline" };
+const th = { textAlign: "left", padding: "8px 10px", fontSize: "12px", color: "#6B7280", borderBottom: "1px solid #E0E7FF" };
+const td = { padding: "8px 10px", fontSize: "13px", color: "#374151", borderBottom: "0.5px solid #F3F4F6" };
+
+// Calculator results with basic at 50% of CTC and HRA at 50% of basic. Recheck when the tax bands or EPF ceiling change.
+const SAMPLE_ROWS = [
+  ["Basic pay", "₹6,00,000", "₹7,50,000"],
+  ["HRA", "₹3,00,000", "₹3,75,000"],
+  ["Special allowance", "₹2,35,140", "₹3,02,925"],
+  ["Employer EPF (not paid monthly)", "₹36,000", "₹36,000"],
+  ["Gratuity (not paid monthly)", "₹28,860", "₹36,075"],
+  ["Gross salary for the year", "₹11,35,140", "₹14,27,925", true],
+  ["Your EPF contribution", "−₹36,000", "−₹36,000"],
+  ["Professional tax", "−₹2,400", "−₹2,400"],
+  ["Income tax and cess", "₹0", "−₹86,256"],
+  ["In-hand for the year", "₹10,96,740", "₹13,03,269", true],
+  ["In-hand per month", "₹91,395", "₹1,08,606", true],
+];
+
+const FAQS = [
+  { q: "What is the difference between CTC and in-hand salary?", a: "CTC (cost to company) is everything your employer spends on you in a year. It includes the employer's EPF contribution and money set aside for gratuity, which you do not receive each month. In-hand salary is what reaches your bank account after your own EPF contribution, professional tax and income tax." },
+  { q: "Why is there no income tax on a ₹12 lakh CTC?", a: "Under the new regime, a resident pays no tax when taxable income is ₹12 lakh or less, because a rebate of up to ₹60,000 cancels the tax. Salaried people also get a ₹75,000 standard deduction first. That means a gross salary of up to ₹12.75 lakh can be tax-free if you have no other income." },
+  { q: "How much EPF is deducted from my salary?", a: "The calculator uses 12% of basic pay, up to ₹3,000 a month. That limit is 12% of the ₹25,000 wage ceiling, which has applied since 17 September 2026." },
+  { q: "Does basic pay have to be 50% of my salary?", a: "Under the Labour Codes, if allowances other than basic pay, dearness allowance and retaining allowance are more than 50% of your total pay, the extra is added back to wages when EPF and gratuity are worked out. This calculator uses the basic percentage you enter and does not make that adjustment, so 50% is a sensible starting point." },
+  { q: "Can I claim HRA in the new tax regime?", a: "No. The HRA exemption is not available in the new regime, so HRA is taxed like the rest of your salary. It is available in the old regime if you meet the conditions." },
+  { q: "How much is professional tax?", a: "It depends on your state, and the Constitution limits it to ₹2,500 a year. The calculator uses ₹200 a month, or ₹2,400 a year, so your payslip may differ slightly." },
+  { q: "Do I get the gratuity part of my CTC?", a: "Not as monthly pay. It is paid when you leave, usually if you have completed five years of service. Fixed-term employees qualify after one year. It is worked out as 15 days' wages for each completed year." },
+];
 
 export default function IndiaCTC() {
   const [ctcInput, setCTCInput] = useState("1200000");
@@ -184,7 +219,32 @@ export default function IndiaCTC() {
             </div>
           </>
         )}
+
+        <section style={card}>
+          <h2 style={h2}>Sample salary breakdown: ₹12 lakh and ₹15 lakh CTC</h2>
+          <p style={text}>Both examples use basic pay at 50% of CTC, HRA at 50% of basic pay and the new tax regime for FY 2026-27. To see them in the calculator, enter the CTC and change the basic salary to 50%.</p>
+          <div style={{ overflowX: "auto" }}>
+            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+              <thead><tr><th style={th}>Part of the salary</th><th style={{ ...th, textAlign: "right" }}>₹12 lakh CTC</th><th style={{ ...th, textAlign: "right" }}>₹15 lakh CTC</th></tr></thead>
+              <tbody>
+                {SAMPLE_ROWS.map(([label, a, b, bold]) => (
+                  <tr key={label}><td style={{ ...td, fontWeight: bold ? "700" : "400" }}>{label}</td><td style={{ ...td, textAlign: "right", fontWeight: bold ? "700" : "400" }}>{a}</td><td style={{ ...td, textAlign: "right", fontWeight: bold ? "700" : "400" }}>{b}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <h3 style={h3}>How the tax on ₹15 lakh is worked out</h3>
+          <p style={text}>The gross salary of ₹14,27,925 minus the ₹75,000 standard deduction leaves ₹13,52,925 of taxable income. The first ₹4 lakh is tax-free, the next ₹4 lakh is taxed at 5% (₹20,000), the next ₹4 lakh at 10% (₹40,000) and the remaining ₹1,52,925 at 15% (₹22,939). That makes ₹82,939. Adding the 4% cess gives ₹86,256.</p>
+          <p style={small}>
+            EPF uses the ₹25,000 wage ceiling for a full 12 months. The ceiling was ₹15,000 until 16 September 2026, so your total for this financial year may differ. Sources:{" "}
+            <a style={link} href="https://egazette.gov.in/WriteReadData/2025/265620.pdf" target="_blank" rel="noopener noreferrer">Income-tax Act 2025, sections 19, 156 and 202</a>,{" "}
+            <a style={link} href="https://www.indiabudget.gov.in/doc/memo.pdf" target="_blank" rel="noopener noreferrer">4% cess (Budget memorandum)</a>,{" "}
+            <a style={link} href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2313790&lang=2&reg=48" target="_blank" rel="noopener noreferrer">EPF wage ceiling (PIB)</a>,{" "}
+            <a style={link} href="https://www.labour.gov.in/static/uploads/2026/11/da640b1558a315e81e22ce5ac12f463f.pdf" target="_blank" rel="noopener noreferrer">Labour Codes FAQs (Ministry of Labour)</a>.
+          </p>
+        </section>
       </div>
+      <FAQ faqs={FAQS} />
       <Footer />
     </main>
   );
